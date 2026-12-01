@@ -4,4 +4,4 @@
 
 每篇文章放在 `articles/<slug>/index.html`，配图放在同目录的 `img/`，并在首页 `index.html` 列表中加一条。
 
-- [如何在一天之内修正你的整个人生](articles/dankoe-fix-your-life-in-1-day/) — Dan Koe
+- [如何用一天时间，扭转你的整个人生](articles/dankoe-fix-your-life-in-1-day/) — Dan Koe

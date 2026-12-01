@@ -661,3 +661,7 @@ h2 {
     transform: none;
   }
 }
+
+/* Translator's inline note */
+.tn { font-size: 0.85em; color: var(--muted); margin-left: 0.25em; }
+.version-note { max-width: 42rem; margin: 0.75rem auto 0; padding: 0.6rem 1rem; font-size: 0.9rem; color: var(--muted); background: var(--bg-elev); border: 1px solid var(--line); border-radius: 10px; }
