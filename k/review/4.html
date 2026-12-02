@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一次改动的旅程 — Claude Code 团队如何做代码审查</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">Claude Code 团队如何做代码审查　4/11</p>
+<div class="nav"><a href="3.html">← 上一章</a> · <a href="./">目录</a> · <a href="5.html">下一章 →</a></div>
+<h2>一次改动的旅程</h2>
+<p>一次典型的改动，不管出自工程师的笔记本，还是 Slack 里的一次 Claude 会话，都要穿过好几层审查。</p>
+<p><img alt="流程图：一次 Claude Code 改动从作者的机器到用户的完整旅程，分为提交 PR 前、每个 PR、合并、合并之后四段（英文原图）" height="722" src="img/life-of-a-change.jpg" width="800"/></p>
+<p class="cap">原文配图：“一次改动的一生”——一次典型的 Claude Code 改动，从作者的机器一路到用户手里。</p>
+<div class="box"><h4>图中文字（译）</h4><ul>
+<li><strong>提交 PR 前｜工作经过验证</strong>：Claude 运行测试、构建和 linter；另一个智能体在全新的上下文里审查 diff。</li>
+<li><strong>每个 PR｜必需的 CI</strong>：lint、类型检查、跨平台测试、构建和打包。红灯就阻止合并。</li>
+<li><strong>每个 PR｜Claude 代码审查</strong>：多个智能体并行找 bug，验证者对每个发现投票，留下来的按严重程度排序。</li>
+<li><strong>每个 PR｜安全审查</strong>：单独再过一遍。任何一轮审查里还有未解决的发现，就阻止合并。</li>
+<li><strong>每个 PR｜按风险批准（◆ 由人决定）</strong>：分类器定级：无需人、一人或两人。有些路径始终需要人。</li>
+<li><strong>合并｜合并队列</strong>：检查在应用了该改动的最新 main 上重新运行。</li>
+<li><strong>合并之后｜放在开关后面，先内部使用</strong>：Anthropic 员工先用，再放给所有人。</li>
+<li><strong>合并之后｜逐步发布</strong>：先上 latest 渠道，stable 渠道随后跟上。</li>
+<li><strong>合并之后｜（↻ 恢复）观察、向前修复或回滚</strong>：作者和值班的人盯着；开关能很快关掉，出问题的构建会被回滚。</li>
+</ul><p>图例：✓ 自动化　◆ 由人决定，按风险分级　↻ 恢复</p></div>
+<p>上图是一次典型的 Claude Code 改动，从作者的环境到生产环境的全过程。大部分环节是自动化的，人的注意力集中在有风险的那一环。</p>
+<p>我们设了六层检查，外加一套回滚机制，用来兜住漏过去的问题。</p>
+<p class="note box">译注：原文说“六层”，下面实际列了七项。第七项“快速反馈与回滚”就是图中最底下那套回滚机制，所以是“六层检查 + 一套回滚”。</p>
+<p><img alt="示意图：六层带孔洞的板子依次叠放，问题从上方落下，只有对齐孔洞的才能穿过，最下面是快速回滚（英文原图）" height="543" src="img/layers.jpg" width="800"/></p>
+<p class="cap">原文配图：“层层设防，而不是一道关卡”——六层检查，底下是回滚。</p>
+<div class="box"><h4>图中文字（译）</h4><p>问题从上方进入，依次穿过：验证 → 必需的 CI → AI 审查 → 安全审查 → 人工批准 → 合并队列 + 开关；最底下是“快速回滚”。</p></div>
+<p>每一层能拦住一些 bug，也会漏掉一些。能穿过所有层的 bug 很少，万一有，还有回滚机制兜底。</p>
+<h3 id="layer-1">1. 提交 PR 前的验证</h3>
+<p>我们的大部分审查，在创建 PR 之前就已经做完了。我们会让 Claude 做点能运行的事，比如跑测试、跑构建，或者拿截图和设计稿对比。光说一句“任务完成了”不行，要它把结果拿出来给我们看。接着，由一个子智能体在全新的上下文里审查这份 diff。这两种做法，都写在我们的最佳实践指南里。</p>
+<p>开 PR 之前，我们很多人还会跑几个内部 skill：找 bug、精简 diff、端到端验证，以及对照设计规范检查 UI 改动。</p>
+<p>Claude Code 的创造者 Boris Cherny（<a href="https://x.com/bcherny/status/2007179861115511237">相关帖子</a>）说，给 Claude 配上验证流程，大概是提高产出质量最关键的一招。他估计，有了验证流程，Claude 的产出质量能提高两到三倍。</p>
+<p>不同领域的验证方式可能很不一样：</p>
+<p>有时只是跑一条 bash 命令，有时是跑一套测试，有时是在浏览器或手机模拟器里把应用测一遍。</p>
+<p>如果自动审查器总是指出同一个问题，我们就从源头解决：改 skill 本身，加一条 lint 规则，或者更新下面这类文档：</p>
+<ul>
+<li><strong>CLAUDE.md</strong>——项目说明文件，用来给 Claude 交代项目背景（技术栈、约定、目标、非目标）。Claude Code 每次审查都会读它，所以大型代码库里我们把它写得很短，其余文档只在里面引用。代码违反了其中的约定，或者某次更新让里面的内容过时了，审查器就会提示。</li>
+<li><strong>REVIEW.md</strong>——代码所有者在这里告诉审查器，他们负责的那部分代码里什么最重要。我们还会单独检查审查器是不是真的遵守了这些要求。好的 REVIEW.md 都很简短，重点放在：
+        <ul>
+<li>定义什么算项目失败（文档不能说谎，配置不能走错路）</li>
+<li>限制吹毛求疵</li>
+<li>划定要忽略的路径</li>
+<li>要求给出文件和行号，不许靠猜文件名</li>
+<li>要求开头有一份总结，写明问题数量；没有问题时，要明确写出“没有问题”</li>
+</ul>
+</li>
+</ul>
+<h3 id="layer-2">2. 每个 PR 都有 AI 审查</h3>
+<p>每个 PR 在人工审查之前，都会先过一遍 Claude 的审查。</p>
+<p>它会把 diff 放到整个代码库里分析，并对照 PR 作者自己写的意图，检查三件事：</p>
+<ul>
+<li>这次改动是否真的解决了它要解决的问题</li>
+<li>这次改动是否适配更大的系统</li>
+<li>这次改动有没有破坏代码库的其他部分</li>
+</ul>
+<p>审查 bug 修复时，机器人会设法找到根本原因。</p>
+<p>我们的公开产品 <a href="https://code.claude.com/docs/en/code-review">Code Review for Claude Code</a> 现已向所有 Team 和 Enterprise 客户开放。本地使用也有一个轻量版——<code>/code-review</code>。</p>
+<p>自从发布研究预览版，我们内部 PR 收到实质性审查评论的比例，已经从 16% 升到 54%。对于超过 1,000 行的 PR，Code Review 在大多数情况下都能发现问题；对较小的 PR，大多返回干净的结果。管理员可以给仓库配置 Quick、Standard 或 Deep 模式。漏掉一个 bug 的代价比审查本身花的时间还高时，Deep 模式就派得上用场。</p>
+<p>发现的问题在交给人之前，要先经过其他多个智能体的验证：</p>
+<ul>
+<li>多个智能体并行查找 bug</li>
+<li>另有一轮投票，判断某个发现是真问题还是误报，只有得票足够的才予以确认</li>
+<li>只涉及风格、诊断或清理的发现会被过滤掉（这些过滤规则上线前，我们先在自己的 PR 上做过 A/B 测试）</li>
+</ul>
+<p>剩下的发现以行内评论的形式呈现，按严重程度排序，并标成这几类：</p>
+<ul>
+<li><strong>Important</strong>（重要）</li>
+<li><strong>Nit</strong>（小毛病）</li>
+<li><strong>Pre-existing</strong>（早已存在的问题，这样就不会因为不是这个 PR 引入的 bug 而冤枉作者）</li>
+</ul>
+<p>所有发现都必须处理：要么修复，要么在评论串里写明理由后关闭。很多时候，智能体会在夜里把问题修好，作者回来时，PR 已经又多过了一轮审查。</p>
+<h3 id="layer-3">3. 能阻止合并的安全审查</h3>
+<p>我们还会跑一轮自动化的安全审查。只要还有未解决的发现（不管来自代码审查还是安全审查），PR 就不能合并。作者要么修复，要么写一句简短的理由把评论串关掉（误报就这样处理）。</p>
+<p>后续提交解决了问题的话，对应的发现会自动关闭。你也可以用开源的 security review GitHub Action，或者 <code>/security-review</code> 命令，搭一套同样的机制。具体配置见 Claude Code 里关于自动化安全审查的指南。</p>
+<h3 id="layer-4">4. 能阻止合并的自动化检查</h3>
+<p>标准检查包括：lint、类型检查、全平台测试和构建。（我们写过一篇文章，讲如何扩展 CI，见<a href="https://www.anthropic.com/engineering/redesigning-source-control">这里</a>。）一个典型的 CLI PR，在有人看到它之前，就会跑几十项检查。PR 模板里有两个问题：这次改动是怎么测试的，以及怎么回滚。这些 Claude 都可以替你回答，但作者要负责把它们审阅一遍。</p>
+<h3 id="layer-5">5. 按风险分级的人工批准</h3>
+<p>有些改动风险更高（比如改一处文档，对比改自动更新器），所以需要不同级别的审查。</p>
+<p><img alt="表格：低、中、高三个风险等级，对应的改动示例和所需的人工批准数量（英文原图）" height="340" src="img/risk-tiers.jpg" width="800"/></p>
+<p class="cap">原文配图：风险等级与人工批准的对应关系。</p>
+<div class="box"><h4>图中文字（译）</h4><ul>
+<li><strong>低风险</strong>：文档、文案、仅限内部的功能、放在开关后面的增量改动。→ 自动审查和安全检查全绿之后，无需人工批准。</li>
+<li><strong>中风险</strong>：普通的产品改动，以及缓存、自动更新器、系统提示词等敏感区域的改动。→ 一个人批准。</li>
+<li><strong>高风险</strong>：风险最高的代码，外加少数始终需要两个人的路径。→ 两个人批准。</li>
+</ul></div>
+<p>风险级别由改动本身决定，而不是由作者决定。一个分类器根据改动判断风险等级；另一个分类器判断这次改动是否真的需要再多一人批准，哪怕按级别并不要求。有些路径始终要再多一人批准：所有被所有者标为敏感的路径，以及任何 CI 工作流文件。</p>
+<p>只有仓库信任名单上的作者，才享受放宽的审查要求，通常就是拥有该仓库的团队。其他人都需要第二个人批准。智能体的批准不算人工批准。自动审查可以放行低风险的改动，但凡是必须有人的地方，它都不能代替人。</p>
+<p>改动的作者要对它负责。所以，如果 PR 是智能体写的，运行这个智能体的操作者，始终算作必需的审查者之一。一次批准只对一次提交有效：如果之后进来了不可信的新提交（比如智能体推了新内容，或者有人手动解决了合并冲突），PR 必须重新批准。</p>
+<h3 id="layer-6">6. 合并队列、功能开关与分阶段发布</h3>
+<p>合并队列保证所有检查都是在已应用该改动的 main 上运行的，这样就不会把两个各自通过的 PR 合并成一个坏掉的 main。新功能通常放在功能开关（feature flag）后面发布，Anthropic 员工最先用上。因为我们自己大量使用这个产品，往往比用户更早发现回归问题。</p>
+<p>正式对外发布时，改动先进入 latest 渠道，stable 渠道随后跟进。</p>
+<h3 id="layer-7">7. 快速反馈与回滚</h3>
+<p>总会有一些坏的合并漏过去。这是我们的最后一道防线，重点是尽快发现它们。放在功能开关后面的改动，不用重新部署就能关掉。</p>
+<p>Claude Code 每周轮换值班，每次事故复盘，都要回头看：这个问题本该由哪一层拦住。发现坏的合并，仍然要靠作者和值班的人，他们还要盯着回滚和事故的仪表盘。我们暂时没有熔断机制，可以根据这些指标自动调整审批要求，但正在研究。我们正朝着“合并时更少需要人介入”的方向推进。</p>
+<p>有位团队成员提到，放慢速度、减少产出，其实能提高准确率，不过那主要是因为总工作量下降了。我们真正的重点，是提高发现和纠正问题的能力。</p>
+<div class="nav"><a href="3.html">← 上一章</a> · <a href="./">目录</a> · <a href="5.html">下一章 →</a></div>
+</div></body>
+</html>

@@ -30,7 +30,23 @@
     <h1>中文译文合集</h1>
     <p class="home-sub">好文章的中文翻译</p>
     <p class="home-kindle">📖 用 Kindle 阅读：在 Kindle 浏览器打开 <a href="k/">dcyber-lab.github.io/zh-translations/k/</a></p>
-    <ul class="card-list">
+    <!-- 分类：新文章插入对应分类的 <ul> 顶部（最新在前）；某分类没有文章时可省略该段 -->
+    <h2 class="cat-title" id="cat-ai">人工智能</h2>
+    <ul class="card-list" data-cat="ai">
+      <li>
+        <a class="card" href="articles/addyosmani-claude-code-review/">
+          <img src="articles/addyosmani-claude-code-review/img/thumb.jpg" width="960" height="384" alt="橙红色封面：How the Claude Code team does Code Review">
+          <div class="card-body">
+            <h2>Claude Code 团队如何做代码审查</h2>
+            <p class="card-summary">智能体写了绝大部分代码，合并的 PR 翻了一倍多，被回滚的比例却降了四成以上。Claude Code 团队把大部分“阅读”自动化，把人留给只有人能做的判断。</p>
+            <div class="card-meta">Addy Osmani · 原文 How the Claude Code team does code review · 2026-10-26</div>
+          </div>
+        </a>
+        <a class="card-kindle" href="k/review/">📖 Kindle 版</a>
+      </li>
+    </ul>
+    <h2 class="cat-title" id="cat-method">方法论</h2>
+    <ul class="card-list" data-cat="method">
       <li>
         <a class="card" href="articles/dankoe-fix-your-life-in-1-day/">
           <img src="articles/dankoe-fix-your-life-in-1-day/img/thumb.jpg" width="960" height="384" alt="黑白版画：宇航员飘向漩涡">
@@ -43,6 +59,7 @@
         <a class="card-kindle" href="k/dankoe/">📖 Kindle 版</a>
       </li>
     </ul>
+    <!-- 其他：<h2 class="cat-title" id="cat-other">其他</h2><ul class="card-list" data-cat="other"> … </ul> -->
   </main>
   <script src="js/site.js"></script>
 </body>

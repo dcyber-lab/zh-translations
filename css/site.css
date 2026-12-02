@@ -670,3 +670,16 @@ h2 {
 .kindle-link { font-weight: 600; white-space: nowrap; }
 .home-kindle { margin: -0.5rem 0 1.5rem; font-size: 0.95rem; color: var(--muted); }
 .card-kindle { display: inline-block; margin: 0.5rem 0 0 0.25rem; font-size: 0.9rem; font-weight: 600; }
+
+/* Image text translation box + misc (added for addyosmani article) */
+.imgtr { margin: -0.6rem 0 1.75rem; padding: 0.8rem 1.1rem 0.5rem; background: var(--bg-elev); border: 1px solid var(--line); border-radius: 10px; font-size: 0.9rem; color: var(--muted); line-height: 1.7; }
+.imgtr h4 { margin: 0 0 0.4rem; font-size: 0.85rem; letter-spacing: 0.06em; color: var(--accent); font-family: var(--sans); }
+.imgtr ul { margin: 0 0 0.5rem; padding-left: 1.2rem; }
+.imgtr li { margin: 0.25em 0; }
+.imgtr p { margin: 0 0 0.6em; }
+.orig-title { margin: 0.4rem 0 0; font-size: 0.85rem; color: var(--faint); }
+code { font-family: var(--mono); font-size: 0.88em; background: var(--bg-elev); border: 1px solid var(--line); border-radius: 4px; padding: 0.05em 0.35em; }
+.toc ol ol, article ul ul { margin-top: 0.3em; }
+.cat-title { font-family: var(--serif); font-size: 1.05rem !important; letter-spacing: 0.08em; color: var(--accent); margin: 2.2rem 0 0.9rem !important; padding: 0 0 0.4rem !important; border-bottom: 1px solid var(--line); }
+.card-list + .cat-title { margin-top: 2.6rem !important; }
+.card-list > li + li { margin-top: 1.6rem; }

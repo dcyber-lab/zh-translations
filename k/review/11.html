@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>接下来的方向 — Claude Code 团队如何做代码审查</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">Claude Code 团队如何做代码审查　11/11</p>
+<div class="nav"><a href="10.html">← 上一章</a> · <a href="./">目录</a> · <span>下一章 →</span></div>
+<h2>接下来的方向</h2>
+<p>Code Review 发布时的设想，是最终的批准决定仍由人来做，产品只负责把它的发现贴出来。但在我们自己的仓库里，我们走得更远：由所有者来决定，哪些低风险的改动，只要自动化检查通过，就可以自动合并。这条边界还会继续变化。</p>
+<p>所以，每当审查器漏掉了什么，我们就问自己：模型的上下文里缺了什么？然后把答案变成一份 CLAUDE.md、一个 skill，或者一项新检查。我们的目标没有变：减少每次改动所需的人力，同时让回滚率不高于现在。</p>
+<p>所以，如果你也让智能体创建 PR，欢迎告诉我们：你自动化了哪些检查，哪些必须由人来做，以及我们哪里做错了。</p>
+<p class="note box">译注：原文末尾的署名说明为“本文改写自我们的原文，并经 Pangram 检测”。Pangram 是一款检测文本是否由 AI 生成的工具。原文最初发表在 claude.dev 博客：<a href="https://claude.dev/blog/solving-code-review-at-anthropic/">solving-code-review-at-anthropic</a>。</p>
+<div class="box"><h2>要点</h2><ol>
+<li>代码审查的目的是在 bug 上线前拦住它。“有没有人读过”只是个粗糙的度量，该问的是：这次改动会出什么错，哪种检查最合适？</li>
+<li>人的时间是双向成本：审查花的时间，加上修复漏网 bug 花的时间。回滚率和事故率是护栏。</li>
+<li>设多层防线，而不是一道关卡：提交前验证、AI 审查、安全审查、自动化检查、按风险分级的人工批准、合并队列与分阶段发布，最后用快速回滚兜底。</li>
+<li>风险由改动决定，不由作者决定；智能体的批准不能代替必需的人工批准。</li>
+<li>审查要收敛：限制轮数，之后只看新 diff，指明一类 bug，别重复报告。</li>
+<li>把事故和回滚攒成评测集，每次改动审查器，都拿它重新打分。</li>
+<li>人要留给这些事：该不该做、危险代码、架构、核验证据，以及承担责任。</li>
+<li>回滚要便宜、要快：功能开关、分阶段发布、一步回滚，是“谁落地，谁负责”能成立的前提。</li>
+</ol></div>
+<div class="nav"><a href="10.html">← 上一章</a> · <a href="./">目录</a> · <span>下一章 →</span></div>
+<p class="meta">全文完。<a href="../../articles/addyosmani-claude-code-review/">网页版</a> · <a href="https://x.com/addyosmani/status/2114604912520921136">英文原文</a> · <a href="../">全部 Kindle 版</a></p>
+</div></body>
+</html>

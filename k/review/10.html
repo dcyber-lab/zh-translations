@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>如何落地 — Claude Code 团队如何做代码审查</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">Claude Code 团队如何做代码审查　10/11</p>
+<div class="nav"><a href="9.html">← 上一章</a> · <a href="./">目录</a> · <a href="11.html">下一章 →</a></div>
+<h2>如何落地</h2>
+<p>这套方法的大部分组件，你的团队现在就能用上。</p>
+<h3 id="impl-1">提交 PR 之前</h3>
+<ul>
+<li>给智能体一份它能自己运行的检查清单，并把这些检查写进一个简短的 CLAUDE.md</li>
+<li>通过 hook，让智能体调用格式化工具和 linter</li>
+<li>在本地运行 <code>/code-review</code> 和 <code>/security-review</code>，或者让一个全新上下文的子智能体来审查改动</li>
+<li>创建 REVIEW.md，用它记录反复出现的审查问题</li>
+</ul>
+<h3 id="impl-2">每个 PR</h3>
+<ul>
+<li>强制要求 CI</li>
+<li>在 PR 模板里加上“测试”“风险”和“如何回滚”三项</li>
+<li>先在一个仓库里加上 AI 审查器（Code Review for Claude Code，或者 Claude Code GitHub Action），迭代几周 REVIEW.md，再推广到更多仓库</li>
+<li>加上自动化的安全审查</li>
+<li>要求合并前必须解决所有审查评论串</li>
+<li>按风险调整审查的力度：常规改动快速过一遍，高风险区域（bug 代价高的地方）彻底审查。Code Review 有 Quick、Standard 和 Deep 三档</li>
+<li>限制审查轮数，几轮之后只看新的 diff</li>
+</ul>
+<h3 id="impl-3">批准</h3>
+<ul>
+<li>风险等级按改动来定，而不是按作者来定。一开始从严，随着证据积累再逐步放宽</li>
+<li>宽松的批准路径，只留给可信的作者</li>
+<li>机器人的批准，不能用来满足必需的批准。推送新提交时，撤销已有的批准</li>
+<li>凡是涉及鉴权、计费、CI 和发布流程的代码与策略，以及安装程序，都指定由人来批准。用 CODEOWNERS 和分支保护来落实</li>
+</ul>
+<h3 id="impl-4">合并及合并之后</h3>
+<ul>
+<li>搭建合并队列</li>
+<li>试用功能开关</li>
+<li>先向内部用户发布</li>
+<li>分阶段发布</li>
+<li>建一个一步到位的回滚机制</li>
+<li>通过记录事故和回滚，积累一套评测集</li>
+<li>只要改了审查器的提示词、工具或模型，就重新给它打分</li>
+<li>追踪人的投入，把回滚率和事故率当作护栏</li>
+</ul>
+<div class="nav"><a href="9.html">← 上一章</a> · <a href="./">目录</a> · <a href="11.html">下一章 →</a></div>
+</div></body>
+</html>

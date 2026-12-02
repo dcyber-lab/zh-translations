@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>如何让审查器越来越好 — Claude Code 团队如何做代码审查</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">Claude Code 团队如何做代码审查　5/11</p>
+<div class="nav"><a href="4.html">← 上一章</a> · <a href="./">目录</a> · <a href="6.html">下一章 →</a></div>
+<h2>如何让审查器越来越好</h2>
+<p>我们的代码审查流程，是一个持续改进的循环：</p>
+<p>我们把事故当作评测指标。团队收集了引发事故的 PR，以及对应的向前修复（fix-forward）和回滚，再请熟悉代码库的工程师，逐个确认 bug 的位置和判断是否正确。审查系统每天都拿这批样本来评估。</p>
+<p><img alt="循环流程图：事故或回滚，经专家核实后加入样本集，每天运行评测，分数提高就保留对审查器的改动，否则放弃（英文原图）" height="341" src="img/incident-eval.jpg" width="800"/></p>
+<p class="cap">原文配图：“我们的事故就是评测集”——由过去的事故和回滚构建，每天运行。</p>
+<div class="box"><h4>图中文字（译）</h4><p>事故或回滚（一次搞坏了东西的改动）→ 专家核实的样本（专家确认这个 bug）→ 加入样本集（每次事故添一条）→ 每日评测（对每个样本打分）→ 分数提高了吗？提高就保留，否则放弃 → 修改审查器（它的提示词、工具或模型）→ 下一次改动，再回到每日评测。</p></div>
+<p>每出一次事故，样本集就多一条；审查系统的每次改动，都要拿整个样本集来评估。</p>
+<p>衡量噪声的办法，是观察人对审查评论的反应。只要不介意报出一堆并非 bug 的东西，提高 bug 发现率就很容易，所以这一点必须管住。我们按 PR 上的人怎么处理，把每条审查评论归类：修复了问题、驳回、说明是有意为之，或者认为无关紧要。另外，我们还会让审查系统去审已知干净的 PR，看它多频繁地报出一些会导致有害改动的东西。</p>
+<p>我们明确的优先级是：第一，发现真正的 bug；第二，减少审查的轮数。</p>
+<p>作者是智能体的时候，处理一条审查评论的代价更高。人驳回一条吹毛求疵的评论，只要一秒钟；智能体要处理它，就得再提交一次，再多一轮审查。</p>
+<p>审查流程必须收敛。智能体作者和智能体审查器，完全可能无休止地循环下去。我们见过 CLI 项目里的一个 PR，一夜之间在智能体作者和智能体审查器之间来回了五十多次。这个循环最后是手动叫停的，不然它可能永远转下去。</p>
+<p>我们对审查系统反复标出的内容跑了 <code>git blame</code>，发现约 59% 是第一轮审查时就已经存在的代码。也就是说，审查系统很少发现新 bug，只是每一轮多挖出几个老 bug。</p>
+<p>这个问题是我们自己弄严重的：我们习惯了默认跑好几轮审查，因为每一轮都可能发现不同的 bug。高风险的改动，多迭代几轮确实有用，但不是每个 PR 都需要。团队开始在召回率之外，再跟踪“通过所需的轮数”，并把重新审查改成了这样：</p>
+<ul>
+<li>限制轮数。三轮之后，审查系统会要求作者重新评估方案。</li>
+<li>最初几轮之后，重新审查只看新的 diff。</li>
+<li>指明是哪一类 bug，让作者把同类问题一次改完，而不是只改一行。</li>
+<li>不再重复报告已经发现过的问题。</li>
+</ul>
+<p>审查智能体还会在夜里对当前的代码库跑一遍，帮我们在历史 bug 扩散之前把它们找出来。</p>
+<p><img alt="条形图：收敛改进前后，内部 PR 的审查轮数对比（英文原图）" height="408" src="img/convergence.jpg" width="800"/></p>
+<p class="cap">原文配图：收敛改进之后，每个内部 PR 的平均审查轮数下降。</p>
+<div class="box"><h4>图中文字（译）</h4><p>“让审查收敛”——内部 PR，收敛改进前后的对比（灰色为之前，橙色为之后）：</p><ul>
+<li>一轮审查和修复后就通过：65% → <strong>78%</strong></li>
+<li>需要五轮或更多：8.9% → <strong>1.5%</strong></li>
+<li>通过前的平均审查次数：2.08 → <strong>1.32</strong></li>
+</ul></div>
+<div class="nav"><a href="4.html">← 上一章</a> · <a href="./">目录</a> · <a href="6.html">下一章 →</a></div>
+</div></body>
+</html>
