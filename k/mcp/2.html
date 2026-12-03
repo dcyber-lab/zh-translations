@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code Mode、结构化输出与多模态 — 为什么我看好 2027 年的 MCP</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">为什么我看好 2027 年的 MCP　2/7</p>
+<div class="nav"><a href="1.html">← 上一章</a> · <a href="./">目录</a> · <a href="3.html">下一章 →</a></div>
+<h2>Code Mode、结构化输出与多模态</h2>
+<p>真实任务几乎都不止一次工具调用：先列出未关闭的 issue，再取详情、查报错，最后写一份总结。</p>
+<p>如果用普通的工具调用，每一步都要多一轮模型交互，信息也会一股脑倒进上下文。要是还得把两个 MCP 服务器的数据关联起来，模型的上下文就成了存放中间结果的内存。</p>
+<p><a href="https://www.philschmid.de/code-mode">Code Mode</a> 正在改变智能体调用 MCP 服务器的方式。它不再把 50 个工具 schema 塞进提示词、每轮只调一个工具，而是由 harness 给模型一个沙箱，把 MCP 工具暴露成可以直接调用的函数。OpenCode 2.0、Claude Code、OpenAI Codex、Pi 和 Factory Droid 都已经在把它变成默认做法。</p>
+<p class="note box">译注：harness 指套在模型外面的那层程序，负责组织提示词、调用工具、管理上下文和执行循环，Claude Code、Codex、OpenCode 都属于此类。中文圈多直接说 harness，本文保留英文。</p>
+<p>Code Mode 最理想的状态，是模型在写代码之前就知道工具会返回什么。如果 MCP 服务器在 inputSchema 之外还声明了 outputSchema，客户端就能提前生成带类型的桩代码（stub），并把 structuredContent 原样传回。模型在一段脚本里串起多次调用，在算力便宜的内存里做过滤和关联，最后只返回真正要紧的东西。</p>
+<pre><code class="language-typescript">// 根据 MCP 的 inputSchema + outputSchema 自动生成
+// interface LinearIssue { identifier: string; title: string; priority: number }
+// interface SentryStats { count24h: number; p95Ms: number }
+//
+// declare const linear: {
+//   listIssues(args: { team: string; state: "open" | "closed" }): Promise&lt;{ items: LinearIssue[] }&gt;;
+// };
+// declare const sentry: {
+//   getIssueStats(args: { query: string }): Promise&lt;SentryStats&gt;;
+// };
+
+// 模型只写 1 段脚本，而不是跑 N 轮工具调用
+const issues = await linear.listIssues({ team: "core", state: "open" });
+const p0s = issues.items.filter(i =&gt; i.priority === 1);
+
+const errors = await Promise.all(
+  p0s.map(i =&gt; sentry.getIssueStats({ query: i.identifier }))
+);
+
+// 只有关联后的汇总结果进入模型上下文
+return p0s.map((i, idx) =&gt; ({
+  id: i.identifier,
+  title: i.title,
+  events24h: errors[idx].count24h,
+}));</code></pre>
+<p>原文代码示例：一段脚本代替多轮工具调用（注释为译者所译）。</p>
+<div class="pq">与其每轮调一个工具、把中间结果全塞进上下文，不如让模型写一段脚本，在沙箱里串起调用、过滤关联，只把真正要紧的东西带回来。</div>
+<p>和 CLI 相比，MCP 服务器天生就是多模态的。一次工具调用既能返回给代码用的、带类型的 structuredContent，也能同时附上独立的图片、音频或嵌入资源块。</p>
+<p>鉴权也更干净。用 CLI 或直接 curl，就得把 API key 存在磁盘上或环境变量里，权限往往还给得很宽。MCP 客户端则在沙箱之外处理每个用户各自的 OAuth 2.1 登录流程，以及限定范围的工具权限。这样接入远程 SaaS 产品时，原始凭证根本不用交到智能体手上。</p>
+<div class="nav"><a href="1.html">← 上一章</a> · <a href="./">目录</a> · <a href="3.html">下一章 →</a></div>
+</div></body>
+</html>

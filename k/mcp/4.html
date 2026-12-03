@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCP Events：常驻在线、多人协作的智能体 — 为什么我看好 2027 年的 MCP</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">为什么我看好 2027 年的 MCP　4/7</p>
+<div class="nav"><a href="3.html">← 上一章</a> · <a href="./">目录</a> · <a href="5.html">下一章 →</a></div>
+<h2>MCP Events：常驻在线、多人协作的智能体</h2>
+<p>智能体的下一步，是多人协作、常驻在线的工作流。直到最近，MCP 集成还完全是“拉取式”的：外部系统里发生了什么，它们收不到通知，也没法把智能体叫醒。</p>
+<p><a href="https://modelcontextprotocol.io/extensions/events/overview">MCP Events 扩展</a>（目前处于 beta 阶段）改变了这一点。服务器在 server/discover 里声明 io.modelcontextprotocol/events，再通过 events/list 列出可订阅的事件。harness 可以提供一个订阅工具（比如 <a href="https://x.com/opencode/status/2124886266835505473">OpenCode 的 automation 工具</a>），也可以提供跨服务器的用户操作入口；订阅则由 MCP 客户端在后台运行，投递方式有三种：</p>
+<ul>
+<li><strong>Webhook（events/subscribe）</strong>：用户不在时，服务器向宿主的回调 URL 发送带签名的 HTTP POST 请求。</li>
+<li><strong>推送（Push，events/stream）</strong>：服务器通过一条保持打开的连接实时推送更新，比如构建或部署日志。</li>
+<li><strong>轮询（Poll，events/poll）</strong>：客户端定时去查。适合没有公网 URL 的本地 CLI 和桌面应用。</li>
+</ul>
+<p><img alt="流程图：从用户说“P0 安全告警时提醒我”到智能体被唤醒、发出分诊回复的六个步骤，底部是三种投递方式（英文原图）" height="240" src="img/03-events-flow.jpg" width="800"/></p>
+<p class="cap">原文配图：一条 P0 安全告警的事件流，以及三种投递方式。</p>
+<div class="box"><h4>图中文字（译）</h4><ul>
+<li><strong>01 用户提示</strong>：“有 P0 安全告警时提醒我” —订阅工具→</li>
+<li><strong>02 智能体宿主 / MCP 客户端</strong>：发起订阅并保存回调 URL —events/subscribe→</li>
+<li><strong>03 MCP 服务器</strong>：events/list，监视上游系统 —P0 告警触发→</li>
+<li><strong>04 带签名的 webhook POST</strong>：eventId + cursor，用于补齐漏掉的事件 —去重并恢复→</li>
+<li><strong>05 宿主唤醒智能体</strong>：回到原来的聊天线程，或者开一次新的运行 —发布结果→</li>
+<li><strong>06 行动与总结</strong>：调用工具，发出分诊回复。</li>
+</ul><p>底部三栏：轮询 · events/poll——本地 CLI 与 serverless（nextPollMs + cursor）；推送 · events/stream——本地守护进程与 stdio（JSON-RPC 通知）；Webhook · events/subscribe——用户不在时的远程宿主（签名 POST）。</p></div>
+<p>设想凌晨两点来了一条 P0 安全告警，或者一封紧急的客户邮件。事件一触发，MCP 客户端就记下 cursor（游标），按 eventId 去重，再把载荷交给 harness。harness 唤醒智能体，智能体去拉日志或最近的往来记录，赶在任何人打开收件箱之前，就发出一份分诊（triage）总结。<a href="https://shop.dev/">Shop MCP</a>（订单更新）和 Vercel（deployment.succeeded）等早期服务器已经支持事件。再配上 MCP Tasks（io.modelcontextprotocol/tasks），智能体处理异步工作流时，就不用再自己写一堆 webhook 胶水代码了。</p>
+<h3 id="ev-webhook">Webhook（events/subscribe）</h3>
+<p>ChatGPT 这类远程或持久运行的 harness 会公开一个回调端点，即使你不在线，智能体也能被唤醒。事件过滤条件和常设指令（standing instructions）由模型或用户设置一次即可，MCP 客户端会以可续期的 TTL 注册这个回调。</p>
+<pre><code class="language-json">// 1. MCP 客户端注册 harness 的回调端点
+{
+  "method": "events/subscribe",
+  "params": {
+    "name": "security.alert.opened",
+    "arguments": { "severity": "p0" },
+    "delivery": {
+      "type": "webhook",
+      "callbackUrl": "https://host.example/mcp/webhook/sub_01H",
+      "secret": "whsec_..."
+    }
+  }
+}
+
+// 2. 告警触发时，服务器把这次事件 POST 过来
+{
+  "eventId": "evt_9821",
+  "timestamp": "2026-11-24T02:14:00Z",
+  "name": "security.alert.opened",
+  "cursor": "cur_00491",
+  "data": { "alertId": "SEC-412", "service": "auth-api", "severity": "p0" }
+}</code></pre>
+<p><strong>接续方式</strong>：webhook POST 到达后，harness 要么把事件注入原来那条轨迹（trajectory，即订阅时所在的聊天线程），要么为每条告警单独开一条隔离的新轨迹。</p>
+<h3 id="ev-push">推送（events/stream）</h3>
+<p>OpenCode 2.4.0 这类本地守护进程和 stdio 服务器用推送模式保持连接，不需要公网 URL。模型或用户创建好监听（watch）之后，MCP 客户端会在模型上下文之外一直开着 events/stream，并跟踪 cursor 心跳，以便断线重连。</p>
+<pre><code class="language-json">// 1. MCP 客户端打开一条长连接流（cursor: null 表示从现在开始）
+{
+  "method": "events/stream",
+  "params": {
+    "name": "security.alert.opened",
+    "arguments": { "severity": "p0" },
+    "cursor": null
+  }
+}
+
+// 2. 每发生一次事件，服务器就在这条流上推送一条 JSON-RPC 通知
+{
+  "eventId": "evt_9821",
+  "timestamp": "2026-11-24T02:14:00Z",
+  "name": "security.alert.opened",
+  "cursor": "cur_00491",
+  "data": { "alertId": "SEC-412", "service": "auth-api", "severity": "p0" }
+}</code></pre>
+<p><strong>接续方式</strong>：每条通知要么追加到当前会话的轨迹里（比如实时部署日志），要么触发一条隔离的新轨迹（运行一段提示词、一条 shell 命令或一段 Code Mode 脚本）。</p>
+<h3 id="ev-poll">轮询（events/poll）</h3>
+<p>无状态或 serverless 的 MCP 服务器，以及简单的本地 CLI，用的是轮询模式：不需要公网 URL，不用一直开着 socket，服务器也不必为每个客户端保存状态。轮询循环从来不由模型来跑：MCP 客户端从 cursor: null 开始，两次调用之间等待 nextPollMs，并检查 truncated: true，以发现离线期间漏掉的事件。</p>
+<pre><code class="language-json">// 1. MCP 客户端定时轮询，带上上次保存的 cursor
+{
+  "method": "events/poll",
+  "params": {
+    "name": "security.alert.opened",
+    "arguments": { "severity": "p0" },
+    "cursor": "cur_00490"
+  }
+}
+
+// 2. 服务器返回新事件、更新后的 cursor 和下次轮询间隔
+{
+  "events": [
+    {
+      "eventId": "evt_9821",
+      "timestamp": "2026-11-24T02:14:00Z",
+      "name": "security.alert.opened",
+      "cursor": "cur_00491",
+      "data": { "alertId": "SEC-412", "service": "auth-api", "severity": "p0" }
+    }
+  ],
+  "cursor": "cur_00491",
+  "nextPollMs": 30000
+}</code></pre>
+<p><strong>接续方式</strong>：只有 events 不为空时，客户端才唤醒智能体，要么接着原来的会话轨迹，要么每批事件开一条新的任务轨迹。</p>
+<p class="note box">译注：OpenAI 也发布了在插件中使用 MCP Events 的文档，见 <a href="https://developers.openai.com/plugins/build/mcp-events">developers.openai.com/plugins/build/mcp-events</a>（原文附带的链接）。</p>
+<div class="nav"><a href="3.html">← 上一章</a> · <a href="./">目录</a> · <a href="5.html">下一章 →</a></div>
+</div></body>
+</html>

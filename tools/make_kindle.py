@@ -18,6 +18,7 @@ os.makedirs(os.path.join(out_dir, 'img'), exist_ok=True)
 
 soup = BeautifulSoup(open(os.path.join(art_dir, 'index.html'), encoding='utf-8'), 'html.parser')
 art = soup.find('article')
+for x in art.select('.m-only, .end-top, .web-only'): x.decompose()  # web-only bits
 title = art.find('h1').get_text(strip=True)
 dek = (art.find(class_='dek') or soup.new_tag('p')).get_text(strip=True)
 byline = art.find(class_='byline')
@@ -54,6 +55,8 @@ blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
 .meta{font-size:.9em}
 table{border-collapse:collapse;margin:0 0 1em}
 td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
 """
 
 def page(t, body):
@@ -178,7 +181,7 @@ for i, ch in enumerate(chapters, 1):
     if i == N:
         body += f'\n<p class="meta">全文完。<a href="{web_url}">网页版</a> · <a href="{orig_url}">英文原文</a> · <a href="../">全部 Kindle 版</a></p>'
     s = page(f'{ch["title"]} — {title}', body)
-    s = re.sub(r'\n\s*\n+', '\n', s)
+    s = ''.join(x if x.startswith('<pre') else re.sub(r'\n\s*\n+', '\n', x) for x in re.split(r'(<pre[\s\S]*?</pre>)', s))  # keep blank lines inside code
     open(os.path.join(out_dir, f'{i}.html'), 'w', encoding='utf-8').write(s)
     sizes.append(len(s.encode()))
 

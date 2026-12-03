@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>不止于远程工具调用 — 为什么我看好 2027 年的 MCP</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">为什么我看好 2027 年的 MCP　7/7</p>
+<div class="nav"><a href="6.html">← 上一章</a> · <a href="./">目录</a> · <span>下一章 →</span></div>
+<h2>不止于远程工具调用</h2>
+<p>MCP 正在走出简单的工具调用。客户端正长成完整的运行时，把 Code Mode、类型化输出、Agent Skills、异步 Tasks、Events 和内嵌 UI 统一在一个协议里。</p>
+<div class="pq">我认为，2027 年最好的智能体 harness 会赢在 MCP 集成上，而 harness 本身也应该是一个 MCP 服务器。</div>
+<p>与其另起炉灶，发明一套自定义的多智能体协议，不如让 harness 公开自己的 MCP 服务器，让智能体用它们早已在用的那些原语来协同。子智能体（subagent）作为 MCP Tasks 运行；一块共享的“蜂群看板”（swarm board）提供发布发现、认领任务的工具；某个任务完成或有新进展时，MCP Events 会唤醒协调者或其他同伴智能体。</p>
+<p><img alt="架构图：左边是外部 MCP 服务器，中间是智能体 harness，右边是 harness 自己托管的 MCP 服务器（英文原图）" height="204" src="img/05-harness-as-server.jpg" width="800"/></p>
+<p class="cap">原文配图：harness 一边调用外部 MCP 服务器，一边把自己也暴露成 MCP 服务器。</p>
+<div class="box"><h4>图中文字（译）</h4><ul>
+<li><strong>外部 MCP 服务器</strong>：Linear MCP（工具 + Agent Skills｜SKILLS）；Sentry MCP（工具 + MCP Apps 界面｜UI APP）；Vercel MCP（工具 + webhook 事件｜EVENTS）。←外部→</li>
+<li><strong>智能体 harness</strong>：Code Mode（类型化的 outputSchema）；Skills 加载器（SEP-2640 · SHA-256）；事件监听器（轮询、推送、webhook）；MCP Apps 宿主（沙箱化的内嵌 UI）；底层是“智能体循环与模型运行时”（记忆、权限、子智能体编排）。←调用自身→</li>
+<li><strong>harness 的 MCP 服务器（自托管）</strong>：MCP Tasks（长时间运行的子智能体｜ASYNC）；蜂群看板（共享状态与任务认领｜STATE）；MCP Events（有更新时唤醒同伴｜PUSH）。</li>
+</ul></div>
+<p>好的 MCP 服务器，是给智能体提供工具，而不是把智能体包装成工具。把整个 SaaS 产品塞到一个 ask_agent 端点后面，它就拿不到你的智能体手里早已掌握的上下文。普通的服务器，就专心提供干净、带类型的工具和结构化数据，好让你自己的智能体去组合；“智能体即 MCP 服务器”这种形态，留给跨子智能体、跨团队乃至跨公司的长时间协调。</p>
+<p>谢谢阅读 :)</p>
+<div class="box"><h2>要点回顾</h2><ol>
+<li>MCP 没有过气：Linear、Notion、Atlassian、Neon 的数据都显示，智能体经由 MCP 的用量还在快速增长，而且很多用户根本不在软件团队里，CLI 对他们不是选项。</li>
+<li>Code Mode + outputSchema：模型写一段脚本串起多次调用，中间数据留在沙箱里，只把结果带回上下文。</li>
+<li>相比 CLI，MCP 天生多模态；鉴权走每用户的 OAuth 2.1 和限定范围的权限，原始凭证不用交给智能体。</li>
+<li>Skills 进入 MCP：skill:// 地址加 SHA-256 摘要，服务端更新、客户端自动同步；连接时只注入名称和描述，用到时再加载全文。</li>
+<li>MCP Events 让智能体常驻在线：webhook、推送、轮询三种投递方式，配合 MCP Tasks 处理异步工作流，不必再写 webhook 胶水代码。</li>
+<li>MCP Apps 把沙箱化的交互界面直接带进对话窗口。</li>
+<li>仍待解决：可观测性与调用意图、服务器发现、不断扩大的提示词注入攻击面。</li>
+<li>大方向：客户端正长成完整运行时，harness 自身也该是 MCP 服务器；服务器要给智能体提供工具，而不是把智能体包成工具。</li>
+</ol></div>
+<div class="nav"><a href="6.html">← 上一章</a> · <a href="./">目录</a> · <span>下一章 →</span></div>
+<p class="meta">全文完。<a href="../../articles/philschmid-bullish-on-mcp-2027/">网页版</a> · <a href="https://x.com/_philschmid/status/2125945282072297794">英文原文</a> · <a href="../">全部 Kindle 版</a></p>
+</div></body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>开篇 — 为什么我看好 2027 年的 MCP</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">为什么我看好 2027 年的 MCP　1/7</p>
+<div class="nav"><span>← 上一章</span> · <a href="./">目录</a> · <a href="2.html">下一章 →</a></div>
+<h2>开篇</h2>
+<p id="intro">过去 18 个月，MCP（Model Context Protocol，模型上下文协议）完整地走了一遍炒作周期：一开始人人兴奋，很快就变成了唱衰和困惑，最大的槽点是上下文膨胀（context bloat）。等 Skills 一出来，大多数开发者干脆转向 CLI 加渐进式披露（progressive disclosure）。我从来不认同这条路。如今，风向正在转变。</p>
+<p>在 <a href="https://linear.app/now/sharing-growth-with-the-people-building-linear">Linear</a> 和 <a href="https://www.notion.com/blog/the-next-era-of-notion">Notion</a>，如今大约一半的 issue（每周约 240 万个）和页面是智能体（agent）创建的，Notion 的 MCP 流量更是涨了 60 倍。<a href="https://www.atlassian.com/blog/company-news/inside-rovo-mcp-usage">Atlassian</a> 的 MCP 每个工作日要处理 500 多万次工具调用，其中 44% 的用户根本不在软件团队里——对他们来说，CLI 从来就不是一个选项。<a href="https://neon.com/mcp-server/stats">Neon</a> 上通过 MCP 接入的智能体用量每周环比增长 14%；连 Apple 都给 Pages、Numbers 和 Keynote 配上了本地 MCP 服务器。</p>
+<p>协议本身很健康，也在持续改进。<a href="https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro">2026-07-28 版规范</a>去掉了有状态会话（stateful sessions），加入了官方扩展（extensions），客户端也越来越懂得怎么用好它们。</p>
+<p>站在 2027 年的门口，我看好 MCP。</p>
+<p><img alt="对比图：左边是 2025 年的 MCP 服务器，右边是 2027 年的 MCP 服务器（英文原图）" height="254" src="img/01-2025-vs-2027.jpg" width="800"/></p>
+<p class="cap">原文配图：从 2025 年到 2027 年，MCP 服务器的变化。</p>
+<div class="box"><h4>图中文字（译）</h4><ul>
+<li><strong>2025 年的 MCP 服务器</strong>：50 多个工具 schema，一股脑塞进上下文 → 每轮调用一次，JSON 串行来回 → 原始文本块，中间数据灌满提示词。</li>
+<li><strong>2027 年的 MCP 服务器</strong>：Code Mode + schema（类型化的串联调用，多模态）；Agent Skills（通过 SEP-2640 提供 SKILL.md）；Events 与 Tasks（轮询、推送、webhook、异步）；MCP Apps 界面（内嵌的交互视图）。</li>
+</ul></div>
+<div class="box"><p><strong>作者看好 MCP 的四个理由</strong></p><ul><li><strong>1、Code Mode + 类型化输出</strong>：模型写一段脚本串起多次调用，中间数据留在沙箱里，只把结果带回上下文。</li><li><strong>2、MCP 原生的 Skills，自带版本</strong>：skill:// 地址加 SHA-256 摘要：服务端一更新，客户端自动同步。</li><li><strong>3、常驻的 Events</strong>：webhook、流式推送、轮询，外部一有动静就能叫醒智能体。</li><li><strong>4、MCP Apps</strong>：在对话里直接渲染沙箱化的交互界面，不再只有 JSON 和纯文本。</li></ul><p class="cap">译者配图：作者在发布这篇文章的推文里列出的四点，分别对应正文第一到第四节。他的结论是：“最好的 harness，会拥有最好的 MCP 客户端。”</p></div>
+<div class="nav"><span>← 上一章</span> · <a href="./">目录</a> · <a href="2.html">下一章 →</a></div>
+</div></body>
+</html>
