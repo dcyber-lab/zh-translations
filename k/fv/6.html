@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4. 完整证明（Verus） — 形式化验证入门：用证明检验 AI 写的代码</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">形式化验证入门：用证明检验 AI 写的代码　6/10</p>
+<div class="nav"><a href="5.html">← 上一章</a> · <a href="./">目录</a> · <a href="7.html">下一章 →</a></div>
+<h2>4. 完整证明（Verus）</h2>
+<p>Kani 有一个软肋：循环。迭代多少次，它就把循环体在公式里复制多少遍，所以列表越长，公式越大，检查越慢。我用 Kani 检查了一个批量退款函数，对一组付款逐笔退款：</p>
+<ul>
+<li>5 笔付款：13 秒</li>
+<li>10 笔付款：60 秒</li>
+<li>20 笔付款：8 分钟</li>
+</ul>
+<p>解决办法是换用 Verus，一个 Rust 的证明工具。你把生产代码里的函数写进 <code>verus!</code> 块，再给它加上规则。<code>ensures</code> 是一份契约（contract），作用类似类型签名：Verus 在构建时检查它，然后把它从构建产物里去掉。碰到循环，就加一个不变式——一条每次迭代之后都成立的规则。有了它，Verus 半秒钟就能证明：不管列表多长，规则都成立。</p>
+<p><img alt="Rust 代码 src/refunds.rs：verus! 块中的 refund_all，ensures 要求每笔退款都不超过对应付款；for 循环带有红框标出的 invariant" height="488" src="img/09-verus.jpg" width="800"/></p>
+<p class="cap">原文代码：用 Verus 证明批量退款refund_all对任意长度的列表都成立；红框里是循环不变式：已处理 i 笔，且前 i 笔退款都不超过对应的付款。</p>
+<p>⚠️ 每个循环都需要一个不变式，代码一复杂，不变式写得比代码还长。所以团队一般只在小而关键的模块上用 Verus，其余的交给 Kani。</p>
+<p><img alt="迷宫示意图：完整证明覆盖了 100% 的路径，证明过程中发现的一个 bug 已修补，结论是没有任何输入能打破规则（英文原图）" height="507" src="img/10-maze-proof.jpg" width="800"/></p>
+<p class="cap">原文配图：完整证明（Verus）——每一个输入，不设上限。</p>
+<div class="box"><h4>图中文字（译）</h4><ul>
+<li><strong>路径覆盖</strong> 100%　<strong>发现 bug</strong> 1（已修补）</li>
+<li>图例：黄色粗线 = 已证明（每个输入）；红格 = 证明过程中发现的 bug；✓ = 已修补的 bug。</li>
+<li>标注：“已证明：没有任何输入能打破规则”。</li>
+</ul></div>
+<p><strong>完整证明适合：</strong>一个 bug 就可能造成数百万损失的小型核心模块，比如鉴权规则、账本和加密。</p>
+<p><strong>其他技术栈：</strong>Dafny 能证明代码，并把它编译成 C#、Java、Go、Python 和 JavaScript。Lean 和 Rocq 是面向数学和代码的证明语言，Anthropic 的那些证明就是用 Rocq 写的。</p>
+<p class="note box">译注：Rocq 就是原来的 Coq 证明助手，2025 年正式改名为 Rocq Prover。</p>
+<div class="nav"><a href="5.html">← 上一章</a> · <a href="./">目录</a> · <a href="7.html">下一章 →</a></div>
+</div></body>
+</html>

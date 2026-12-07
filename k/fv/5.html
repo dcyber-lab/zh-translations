@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3. 有界检查（Kani） — 形式化验证入门：用证明检验 AI 写的代码</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">形式化验证入门：用证明检验 AI 写的代码　5/10</p>
+<div class="nav"><a href="4.html">← 上一章</a> · <a href="./">目录</a> · <a href="6.html">下一章 →</a></div>
+<h2>3. 有界检查（Kani）</h2>
+<p>有界检查和属性测试检查的是同一类规则，区别在于它覆盖每一个输入，只不过有个规模上限，比如列表的长度。它是形式化验证的第一级：如果没有任何输入能打破规则，工具就给你一份证明，证明代码在这个上限内是对的。</p>
+<p>在 Rust 里做这件事的工具叫 Kani，出自 AWS。Kani 的验证入口（harness）看上去就像一个单元测试，只改了一处：<code>kani::any()</code> 代表所有可能的值。</p>
+<p><img alt="Rust 代码 src/proofs.rs：#[kani::proof] 标注的 refund_is_safe，paid 取 kani::any()，断言 refund(paid) &lt;= paid" height="393" src="img/07-kani-harness.jpg" width="800"/></p>
+<p class="cap">原文代码：Kani 验证入口refund_is_safe，paid取任意 u64 值。</p>
+<p>运行 <code>cargo kani</code>，0.3 秒就失败了，每次都一样，而且直接指向 <code>paid - fee</code>：<code>attempt to subtract with overflow</code>（减法溢出）。</p>
+<p>Kani 并不运行你的代码。它把函数变成一条逻辑公式，再由求解器（solver）在这条公式里搜索：有没有哪个 <code>paid</code> 能让断言失败。</p>
+<p><img alt="迷宫示意图：有界检查把深度 55 以内的所有路径都走遍，找到反例 paid = 0，虚线以外未探索（英文原图）" height="507" src="img/08-maze-bounded.jpg" width="800"/></p>
+<p class="cap">原文配图：有界检查（Kani）——深度 N 以内的每一个输入。</p>
+<div class="box"><h4>图中文字（译）</h4><ul>
+<li><strong>深度</strong> 55 / 55　<strong>发现 bug</strong> 1</li>
+<li>图例：黄色粗线 = 已检查（每个输入）；红格 = bug 及触发它的输入；白色虚线 = 深度界限 N。</li>
+<li>标注：“界限 N = 55，超出部分不再探索”；“反例：paid = 0”。</li>
+</ul></div>
+<p><strong>有界检查适合：</strong>读取不可信字节的代码、涉及大小和偏移量的算术，以及 <code>unsafe</code> 代码块。</p>
+<div class="nav"><a href="4.html">← 上一章</a> · <a href="./">目录</a> · <a href="6.html">下一章 →</a></div>
+</div></body>
+</html>

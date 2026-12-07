@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5. 设计检查（TLA+） — 形式化验证入门：用证明检验 AI 写的代码</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">形式化验证入门：用证明检验 AI 写的代码　7/10</p>
+<div class="nav"><a href="6.html">← 上一章</a> · <a href="./">目录</a> · <a href="8.html">下一章 →</a></div>
+<h2>5. 设计检查（TLA+）</h2>
+<p>第 1 到 4 级都是拿输入去检验单个函数。但有些 bug 只在两个请求同时跑的时候才会出现，比如用户双击了“退款”按钮。这时 Web 服务器会把下面这个处理函数（handler）运行两遍，每个请求一遍：</p>
+<p><img alt="Rust 代码 src/orders.rs：refund_order 先 load 订单，如果没退过款，就计算金额、send_money，再 mark_refunded" height="462" src="img/11-handler.jpg" width="800"/></p>
+<p class="cap">原文代码：退款处理函数refund_order——先读订单，没退过款就打钱，最后标记为已退款。</p>
+<p>TLA+ 就是专门找“步骤顺序”类 bug 的工具，比如这种重复退款。你用 PlusCal（一种伪代码语言）给处理函数建个模型。每个标签（label）是一步，TLA+ 的检查器 TLC 会把两个请求的步骤按所有可能的顺序跑一遍：</p>
+<p><img alt="PlusCal 模型 RefundRace.tla：两个进程 A、B，各自执行 Load 和 Send 两步；最后一行是规则 RefundedOnce == refunds &lt;= 1" height="669" src="img/12-pluscal.jpg" width="800"/></p>
+<p class="cap">原文代码：PlusCal 模型。请求 A、B 各走两步：Load读标记，Send判断后打钱并写标记。注释\* the rule意为“规则”：退款次数最多 1 次。</p>
+<p>☝️ 你不需要学 PlusCal：Opus 5.5 会照着你的处理函数写出模型，再交给 TLC 检查。你只需要审一行——那条规则。</p>
+<p>TLC 不到一秒就找到了 bug。处理函数在一步里检查标记，在另一步里保存标记，于是两个请求读到的都是 <code>refunded = false</code>，都把钱打了出去。</p>
+<p><img alt="状态树示意图：TLC 探索了 15 个状态，找到一条 A 加载、B 加载、A 退款、B 退款的执行顺序，导致退款两次，规则被打破（英文原图）" height="507" src="img/13-tla-tree.jpg" width="800"/></p>
+<p class="cap">原文配图：设计检查（TLA+）——每一种步骤顺序。</p>
+<div class="box"><h4>图中文字（译）</h4><ul>
+<li>图中是一个设计：每个方框是一个状态，每个箭头是一步；方框里的数字是已发出的退款次数。</li>
+<li><strong>已探索状态</strong> 15　<strong>规则：退款次数 ≤ 1</strong>——被打破</li>
+<li><strong>错误轨迹</strong>：① A 读取订单　② B 读取订单　③ A 退款　④ B 退款 → “退款两次”。</li>
+<li>其他分支：A 先退款后 B 再读取，B 会“跳过”，结果正常。</li>
+</ul></div>
+<p>修复办法是用一条 SQL <code>UPDATE</code> 同时完成检查和保存标记，并且只有真的改到了一行，才去打钱：</p>
+<p><img alt="修复后的 src/orders.rs：先执行 UPDATE orders SET refunded = true WHERE id = $1 AND refunded = false，只有 claimed == 1 时才读订单并 send_money" height="613" src="img/14-fix.jpg" width="800"/></p>
+<p class="cap">原文代码：修复后的refund_order。红框里的UPDATE … WHERE refunded = false把“检查”和“保存”合成一步，只有抢到这一行（claimed == 1）的请求才会打钱。</p>
+<p>数据库会让针对同一行的两次更新一前一后执行，所以第二个请求改到的行数是 0，什么也不会打出去。在模型里，这个修复相当于把 <code>Load</code> 和 <code>Send</code> 合并成一个标签，TLC 再也找不到能打破规则的步骤顺序。</p>
+<p><strong>设计检查适合：</strong>重试、队列、webhook、锁、缓存和状态机。</p>
+<div class="box"><p><strong>五个层级速查：用什么工具、查什么代码</strong></p><ul><li><strong>1、示例测试 · 你来挑输入</strong>：便宜、快、好读，继续保留；但 100% 覆盖率照样会漏掉边界 bug。</li><li><strong>2、属性测试 · proptest</strong>：随机输入，刻意生成 0、1、MAX。适合解析器、编码器、金额计算、排序。</li><li><strong>3、有界检查 · Kani</strong>：界限内的所有输入。适合读不可信字节的代码、大小与偏移量算术、unsafe 块。</li><li><strong>4、完整证明 · Verus（或 Dafny、Lean、Rocq）</strong>：所有输入，不设上限；要写循环不变式。适合鉴权规则、账本、加密等小型核心。</li><li><strong>5、设计检查 · TLA+ / TLC</strong>：所有步骤顺序。适合重试、队列、webhook、锁、缓存、状态机。</li></ul><p class="cap">译者配图：把正文每一级末尾的“适合”汇总到一处，方便对照选型。</p></div>
+<div class="nav"><a href="6.html">← 上一章</a> · <a href="./">目录</a> · <a href="8.html">下一章 →</a></div>
+</div></body>
+</html>

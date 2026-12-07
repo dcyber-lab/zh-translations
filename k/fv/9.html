@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>结语 — 形式化验证入门：用证明检验 AI 写的代码</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">形式化验证入门：用证明检验 AI 写的代码　9/10</p>
+<div class="nav"><a href="8.html">← 上一章</a> · <a href="./">目录</a> · <a href="10.html">下一章 →</a></div>
+<h2>结语</h2>
+<p>智能体写代码的速度，比你审代码的速度快；它写的测试，也只检查它自己想得到的输入。Kani 检查界限内的每一个输入，Verus 证明规则对每一个输入都成立，TLC 则检查每一种步骤顺序。</p>
+<p>Craft Better Software.（把软件做得更好。）</p>
+<div class="box"><h2>要点回顾</h2><ol>
+<li>别在同一个会话里让 AI 既写代码又写测试：测试会继承代码的错误假设，而且 AI 写的测试常常是“照着能过去写”的。</li>
+<li>验证分五级：示例测试 → 属性测试 → 有界检查（Kani）→ 完整证明（Verus）→ 设计检查（TLA+）。前两级是测试，后三级是形式化验证。</li>
+<li>示例测试便宜、快、好读，继续保留；但覆盖率 100% 也可能漏掉“付款不到 30 分”这样的边界 bug。</li>
+<li>属性测试能不能抓到 bug，取决于输入范围：刻意生成小值和边界值（0、1、MAX）。</li>
+<li>Kani 不运行代码，而是把函数变成逻辑公式交给求解器，0.3 秒就找到溢出；短板是循环越长越慢。</li>
+<li>Verus 靠循环不变式证明任意长度都成立，代价是不变式可能比代码还长——只用在小而关键的模块上。</li>
+<li>并发 bug（如双击导致重复退款）要靠 TLA+/TLC 检查所有步骤顺序；修法是把“检查 + 保存”合成一条原子的 SQL UPDATE。</li>
+<li>可以让智能体写证明，但要守住四道防线：人写规则、钩子拦捷径、CI 强制检查、故意埋 bug 检验规则强度。</li>
+</ol></div>
+<div class="nav"><a href="8.html">← 上一章</a> · <a href="./">目录</a> · <a href="10.html">下一章 →</a></div>
+</div></body>
+</html>

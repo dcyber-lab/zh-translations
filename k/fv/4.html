@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2. 属性测试 — 形式化验证入门：用证明检验 AI 写的代码</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">形式化验证入门：用证明检验 AI 写的代码　4/10</p>
+<div class="nav"><a href="3.html">← 上一章</a> · <a href="./">目录</a> · <a href="5.html">下一章 →</a></div>
+<h2>2. 属性测试</h2>
+<p>属性测试用一条规则代替具体的例子。规则是一个对所有输入都必须成立的事实，比如“退款永远不会超过付款”。开发者管这种规则叫不变式（invariant）。从这一级往后，每一级检查的都是这样一条规则。你写下规则、设定输入范围，工具就在这个范围里生成随机输入。</p>
+<p><img alt="Rust 代码 tests/refund_props.rs：proptest! 宏，配置 256 个用例，never_more_than_paid 在 0..1_000 范围内断言 refund(paid) &lt;= paid" height="412" src="img/05-proptest.jpg" width="800"/></p>
+<p class="cap">原文代码：用 proptest 检查“退款永远不超过付款”（never_more_than_paid）。</p>
+<p>在这个测试里，proptest 库会在 0 到 1,000 之间生成 256 个随机数，每个都跑一遍测试。一旦某个输入失败，proptest 会把它收缩（shrink）成最小的失败用例：<code>paid = 0</code>。</p>
+<p>每种输入范围，我各跑了 20 次：</p>
+<ul>
+<li><code>0..1_000</code>：20 次里 20 次都找到了 bug。</li>
+<li>完整的 u64 范围（<code>paid: u64</code>）：20 次里一次也没找到。</li>
+</ul>
+<p><img alt="迷宫示意图：属性测试随机走了 25 条路径，其中一条撞上了 bug，失败输入收缩为 paid = 0（英文原图）" height="507" src="img/06-maze-property.jpg" width="800"/></p>
+<p class="cap">原文配图：属性测试——工具尝试随机输入。</p>
+<div class="box"><h4>图中文字（译）</h4><ul>
+<li><strong>已试输入</strong> 25　<strong>发现 bug</strong> 1</li>
+<li>图例：黄线 = 正在运行的随机输入；灰线 = 已经试过的路径；红格 = bug 及触发它的输入。</li>
+<li>标注：“失败输入（已收缩）：paid = 0”。</li>
+</ul></div>
+<p>只有生成器恰好产生一个小于 30 的值，属性测试才能发现这个 bug。所以，测试能不能找到它，取决于你设定的输入范围。</p>
+<div class="pq">属性测试能不能找到 bug，由你设定的输入范围说了算。</div>
+<p>💡 写属性测试时，要刻意去生成小值和边界值（0、1、MAX）。</p>
+<p><strong>属性测试适合：</strong>解析器、编码器、金额计算和排序。至于 UI 和 CRUD 表单，示例测试加属性测试就够了。</p>
+<p>👉 想深入了解基于属性的测试，可以读我的文章 <a href="https://craftbettersoftware.com/p/how-i-write-1000s-tests-with-little">How I write 1000s tests with little effort</a>（《我如何不费力地写出成千上万个测试》）。</p>
+<div class="nav"><a href="3.html">← 上一章</a> · <a href="./">目录</a> · <a href="5.html">下一章 →</a></div>
+</div></body>
+</html>
