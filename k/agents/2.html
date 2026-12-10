@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>先选好智能体在哪儿干活 — 把 AI 智能体用到强得离谱</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">把 AI 智能体用到强得离谱　2/11</p>
+<div class="nav"><a href="1.html">← 上一章</a> · <a href="./">目录</a> · <a href="3.html">下一章 →</a></div>
+<h2>先选好智能体在哪儿干活</h2>
+<p>智能体工具分两类，这份指南两类都适用。</p>
+<p>第一类跑在你自己的电脑上，在一个装满文件的文件夹里干活。Claude Code 和 Codex 就是这样，自己部署的开源方案也是，比如 Hermes Agent 和 OpenClaw。每个文件你都看得见，可以全部放进 git，还能让不同的模型对着同一个文件夹干活。本文大部分例子都是按这一类写的。</p>
+<p>第二类跑在云端，合上笔记本也照常在线。眼下讨论最多的是 Grok Bot（也是我个人的最爱！！）。你给每个 bot 分配一个角色，它会保留自己的记忆；bot 们在一台云端电脑上干活，你还可以把几个 bot 拉进同一个群聊，让它们互相交接任务。</p>
+<p>如果走 Grok Bot 这条路，本文的各个部分都能顺利对应过去。我写在 AGENTS.md 里的规则，放进 bot 的描述里；记忆文件夹就是 bot 的记忆。有一点值得知道：每个 bot 的记忆各管各的，技能却是所有 bot 共享的。所以关于你本人和你生意的事实，要么逐个告诉每个需要的 bot，要么放进一个大家都读的共享文件里。定时任务在那里叫“例行任务”（routine）。第六部分讲的并行配置，到了那里就是一个群聊：一个 bot 负责分派工作，另一个 bot 只负责检查。</p>
+<p>这个选择不必纠结太久。我会挑那个你每天都会打开的；如果你不懂技术，从云端 bot 起步更容易。不管选哪个，我都建议把记忆、技能和评测另存一份纯文本文件，等更好的工具出来时随时可以搬家。</p>
+<div class="nav"><a href="1.html">← 上一章</a> · <a href="./">目录</a> · <a href="3.html">下一章 →</a></div>
+</div></body>
+</html>

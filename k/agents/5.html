@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3. 写你自己的技能 — 把 AI 智能体用到强得离谱</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">把 AI 智能体用到强得离谱　5/11</p>
+<div class="nav"><a href="4.html">← 上一章</a> · <a href="./">目录</a> · <a href="6.html">下一章 →</a></div>
+<h2>3. 写你自己的技能</h2>
+<p>技能（skill）就是针对某一项工作、用大白话写成的一页说明。只要你能把一件事跟同事讲清楚，你就能写出一个技能。</p>
+<p>不过我不建议从白纸写起。更省力的做法是：先和智能体一起把这件事做一遍，不断纠正，直到结果对了，再让它把学到的东西写下来。</p>
+<pre><code>把我们刚才做的事整理成一个技能，包括：
+- 什么时候用
+- 按顺序的步骤
+- 宣布完成之前要跑的检查
+- 今天我纠正过你的每一个错误
+控制在一页以内，存为 skills/[名称]/SKILL.md。</code></pre>
+<p>以每周团队周报为例，大致会得到下面这样的东西。</p>
+<pre><code>---
+name: weekly-update
+description: 撰写每周团队周报。当我说“写周报”或“周五的周报”时使用。
+---
+1. 读 projects/，找出本周有变化的内容。
+2. 从 metrics/this-week.csv 取数据。绝不估算数字，因为这封邮件会被人转发。
+3. 按这个顺序写：数据、进展、问题、我需要的支持。
+4. 控制在 250 词以内，遵循 voice.md。
+
+完成之前：
+- 每个数字都和 CSV 一致。
+- 没有任何一句以“很高兴地宣布”开头。
+
+需要避免的错误：
+- 11 月 14 日：把一笔只是口头答应的交易写成了已成交。只算已签约的。
+- 11 月 21 日：用了上周的 CSV。先检查文件日期。</code></pre>
+<p>最该花心思的是开头那行描述（description）。智能体只凭这一行来判断要不要用这个技能，所以我会把你平时开口要这份活时说的那些话写进去。</p>
+<p>第一版肯定会出错，这很正常。每错一次，你纠正它，纠正就变成文件里新的一行。跑上五六次之后，它干这件事就跟你自己干的一样了。</p>
+<p>第一个技能，最好挑你最不喜欢的那项每周例行工作，效果马上就能感觉到。之后我会再加上你每天都做的那件事，以及只有你会做的那件事。</p>
+<p>一个技能最好只管一件事。一个技能既写周报又开发票，往往两样都做不好。另外，每个技能最好都写明怎样才算完成，智能体才知道什么时候该停。</p>
+<p>技能也可以是一个文件夹，而让它真正好用的，往往正是那些附加文件。三份你很满意的产出样例，比再加一段规则更能教会智能体；模板或者一小段脚本也可以放在里面。</p>
+<div class="pq">规则只能让智能体照做；写上原因，它才能在你没想到的情况下也做出好判断。</div>
+<p>所以我也会把原因写进步骤里。“绝不估算数字”是一条智能体能照做的规则；“绝不估算数字，因为这封邮件会被人转发”，则能让它在你没预料到的情况下也做出好的判断。</p>
+<p>想知道一个技能写没写完，就开一个全新的会话，不带任何之前的对话，直接让它干这件事。如果只凭技能文件就做对了，它就可以用了。如果你发现自己还得在对话里补充背景，那些背景就该写进文件里。</p>
+<p>别人公开的技能也值得读一读。我不会照搬内容，毕竟他们的工作和你的不一样，但从别人怎么组织一个技能里，你能学到很多。</p>
+<div class="nav"><a href="4.html">← 上一章</a> · <a href="./">目录</a> · <a href="6.html">下一章 →</a></div>
+</div></body>
+</html>

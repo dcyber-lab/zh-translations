@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>开篇 — 把 AI 智能体用到强得离谱</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">把 AI 智能体用到强得离谱　1/11</p>
+<div class="nav"><span>← 上一章</span> · <a href="./">目录</a> · <a href="2.html">下一章 →</a></div>
+<h2>开篇</h2>
+<p id="intro">这是一份怎么用好 AI 智能体（agent）、把它们的本事真正榨出来的指南。如果你正在创业、想找工作，或者想加薪，这大概是眼下最值得学的一项技能。</p>
+<p>坚持读到最后，你用 AI 的水平大概能超过 99.9% 的人。</p>
+<p>大多数人天天在用 AI，却只用出了它一小部分的能耐。打开对话框，敲一个问题，拿到一个还行的答案，然后就没有然后了。</p>
+<p>真正占到便宜的人，用的模型和大家一模一样。他们多的是模型外面那一套：一种给模型交代任务的方式，一份模型能读的记忆，一组为重复性工作写好的说明，再加一个检验这一切到底管不管用的办法。</p>
+<p>奇怪的是，很少有人把这些讲清楚。你总听人说，要搭记忆系统、要自己写技能、要跑评测，然后就没人告诉你具体怎么做了！！</p>
+<p>所以我写了这份指南，就是假如我从零开始、最希望能读到的那一份。一共七个部分，每部分都附有可以直接复制的提示词和文件。</p>
+<p><img alt="示意图：中间是“模型（人人都有的同一个）”，下面五个方框——简报、记忆、技能、评测、品味——都指向它，外面一圈虚线写着“你的配置”（英文原图）" height="324" src="img/01-setup-around-model.jpg" width="800"/></p>
+<p class="cap">原文配图：所有人的中间都是同一个模型。下面五个方框，正是本文的前五个部分；最后两部分讲的是怎么让它跑得更多。</p>
+<div class="box"><h4>图中文字（译）</h4><ul>
+<li><strong>标题</strong>：优势在于模型外面的那套配置</li>
+<li><strong>你的配置</strong>：中间是“模型——别人手里也是同一个”；下面五项依次是：简报（你想要什么）、记忆（你知道什么）、技能（你怎么干活）、评测（你怎么检查）、品味（什么才算好）。</li>
+</ul></div>
+<div class="box"><p><strong>全文七个部分一览</strong></p><ul><li><strong>1、简报</strong>：目标、背景、完成标准、避坑、自查，最后让它先问你问题。</li><li><strong>2、记忆</strong>：一个装着纯文本文件的 brain/ 文件夹，智能体干活前先读。</li><li><strong>3、技能</strong>：一页纸的 SKILL.md：一件事、按步骤、带检查项和踩过的坑。</li><li><strong>4、评测</strong>：真实用例 + 通过/不通过的评分题，改一处、测一次、分数涨了才留。</li><li><strong>5、品味与能动性</strong>：taste.md 写下好坏标准；“烦心事清单”决定该把智能体指向哪儿。</li><li><strong>6、多智能体</strong>：各占一个 worktree 并行干活，换一家的模型来审，你只看一份汇总。</li><li><strong>7、工具与日程</strong>：逐个接入工具，晨间简报 + 夜间复盘，让系统每天自己变好。</li></ul><p class="cap">译者配图：按原文七个部分整理，方便先有个全局印象。</p></div>
+<div class="nav"><span>← 上一章</span> · <a href="./">目录</a> · <a href="2.html">下一章 →</a></div>
+</div></body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7. 接入工具，排上日程 — 把 AI 智能体用到强得离谱</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">把 AI 智能体用到强得离谱　9/11</p>
+<div class="nav"><a href="8.html">← 上一章</a> · <a href="./">目录</a> · <a href="10.html">下一章 →</a></div>
+<h2>7. 接入工具，排上日程</h2>
+<p>到目前为止，智能体只在你叫它时才干活，也只知道它文件夹里的东西。最后一步，是让它能够到你的工作所在的地方，并且自己开工。</p>
+<p>我会一次只接一个工具，先从邮件和日历的只读权限开始。大多数智能体工具都有一份插件或连接器（connector）的列表，其中很多用的是一个叫 MCP 的标准，所以你基本不用自己开发。每接入一个，就给智能体一个小测试任务，检查结果之后再接下一个。</p>
+<p>然后挑一件应该不用你也能完成的事。晨间简报是个不错的起点。</p>
+<pre><code>每个工作日早上 7:30，读我的收件箱和日历。
+给我发一份简报，包括：
+- 三封需要我回复的邮件，每封附一份草稿
+- 今天的会议，每个附一行准备要点
+- 昨天还没了结的事
+只写草稿。什么都不要发出去。</code></pre>
+<p>行之有效的模式是：先手动做一次，存成技能，再把技能排上日程。Grok Bot 把这叫作“例行任务”。它还能看着你在浏览器里做一遍某件事，根据看到的内容起草技能——如果你不爱写说明，这是条不错的捷径。</p>
+<p>我会设置的第二个例行任务是夜间复盘，正是它让整套配置随着时间不断变好。每天结束时，一个智能体读当天的会话，找出你纠正过的地方、你要求了两遍的事，以及你手动做过、本可以做成技能的工作。然后它会对你的记忆和技能提出修改建议。</p>
+<pre><code>每天晚上 11 点，读今天的会话。
+列出我做过的每一次纠正、任何我不得不要求两遍的事，以及我做过不止一次的工作。
+对每一项，提出对某个记忆文件或技能的具体修改。
+把建议写到 brain/proposed/[日期].md。不要改动正式文件。我早上来批准。</code></pre>
+<p>有人管这叫“做梦”（dreaming）。早上看这些建议只要几分钟，从此你就不用再记着亲手更新所有东西了。</p>
+<p><img alt="循环图：你和智能体一起工作（每次会话都被保存）→ 夜间复盘运行（纠正和重复的请求）→ 它提出修改（针对记忆和技能）→ 你早上批准（几分钟阅读），中间写着“记忆和技能每天都更好”（英文原图）" height="292" src="img/04-nightly-review.jpg" width="800"/></p>
+<p class="cap">原文配图：这个循环每天转一次，你在其中的角色，就是花几分钟批准或否决它的提议。</p>
+<div class="box"><h4>图中文字（译）</h4><ul>
+<li><strong>标题</strong>：每天夜里，这套配置都从当天的工作中学习</li>
+<li><strong>循环</strong>：你和智能体一起工作（每次会话都被保存）→ 夜间复盘运行（找出纠正和重复的请求）→ 它提出修改（针对你的记忆和技能）→ 你早上批准（读几分钟）→ 回到起点。中间一行：记忆和技能每天都更好。</li>
+</ul></div>
+<p>一旦智能体能自主行动，有两条规则就更要紧了。密码和卡号放进工具自带的保险库或你的密码管理器，绝不放进聊天里。凡是无法撤销的事，比如发送、付款、删除，都要在智能体的指令里加一条“先问我”。</p>
+<p>每个新的例行任务，我都会在头两周保持草稿模式：智能体把活准备好，由你来按“发送”。等你连续十次都认可它的草稿，就可以放手让它自己跑了。</p>
+<div class="nav"><a href="8.html">← 上一章</a> · <a href="./">目录</a> · <a href="10.html">下一章 →</a></div>
+</div></body>
+</html>

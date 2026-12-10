@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4. 用评测来检验 — 把 AI 智能体用到强得离谱</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">把 AI 智能体用到强得离谱　6/11</p>
+<div class="nav"><a href="5.html">← 上一章</a> · <a href="./">目录</a> · <a href="7.html">下一章 →</a></div>
+<h2>4. 用评测来检验</h2>
+<p>这是最重要的一部分，也是大家最常跳过的一部分，因为“评测”这个词听起来太技术了。</p>
+<p>评测（eval）就是给智能体出的考试。你交给它一项你已经知道标准答案长什么样的工作，再给它交回来的结果打分。然后你改动配置里的一处地方，再考一次，只有分数涨了才保留这处改动。</p>
+<p>我们大多数人都跳过了这一步，凭感觉评判智能体：跑一下提示词，答案看着还行，就接着往下走。这在你改动某处之前都没问题，一旦改了，你就说不清是变好了还是变差了。</p>
+<p>第一个评测，一个下午就能搭起来。我会围绕某一个技能来搭。</p>
+<p>在写任何测试之前，先看看你的智能体一直以来都在干什么。把它最近三十次执行这项工作的记录翻出来，看完整的会话，包括中间走过的每一步。每一次都标上通过或不通过，再写一行哪里出了问题。</p>
+<p>这是最不光鲜的一步，但最擅长做评测的人都会告诉你，这一步最重要。看完三十次会话，你会发现同样的四五种失败反复出现，而这些失败，正是你的测试必须抓住的东西。</p>
+<p>先从已经完成的工作里收集大约二十个真实用例，比如回过的邮件、修过的 bug、反响不错的帖子。每个用例都保存输入，以及优秀结果当时长什么样。</p>
+<p>每个用例可以是一个小文件夹。</p>
+<pre><code>evals/weekly-update/cases/2026-10-17/
+  input.md：我当时的要求，以及它需要的文件
+  great.md：我最后发出去的版本
+  notes.md：这一份为什么好</code></pre>
+<p>我会确保至少三分之一是难的用例，包括几个智能体过去做砸过的。如果每个用例都很简单，那就全部通过，你什么也学不到。</p>
+<p>接下来要有办法给结果打分。有些检查简单到写个脚本就行，比如长度、必须包含的事实、代码能不能通过测试。其余的，可以请第二个模型来当裁判。</p>
+<pre><code>你在给[某类工作]打分。
+下面是输入、输出，以及一个优秀答案的例子。
+
+每个问题只回答 PASS 或 FAIL，再加一句理由：
+1. 每个事实和数字都正确吗？
+2. 是否遵循了 voice.md？
+3. 是否避开了[我最常看到的那种失败]？
+4. 我会不改一个字就发出去吗？
+
+从严评判。拿不准的，一律判 FAIL。</code></pre>
+<p>我会用“通过/不通过”，不用 1 到 5 分的打法。五分里打个三分，并不能告诉你该改哪里，而且两个裁判对“三分”是什么意思也很少意见一致。三到六个是非题就很合适，每一题都应该来自你读会话时亲眼看到的某种失败。一轮的得分，就是通过的检查项所占的百分比。</p>
+<p>裁判我会用另一个模型，别用干活的那个，因为模型对自己的产出往往手下留情。</p>
+<p>在信任裁判之前，先拿它跟你自己对一对。亲手给十份结果打分，再和裁判的打分比较。凡是你们意见不一的地方，就重写评分标准，直到大体一致为止。</p>
+<p>还有一种打分方式，特别适合写作和设计：把旧输出和新输出一起交给裁判，不说哪个是哪个，只问它哪个更好、为什么。二选一比给单个东西打分容易，对模型和人都一样。</p>
+<p>用例和评分器都就位之后，一条提示词就能跑完整个流程。</p>
+<pre><code>对 evals/[名称]/cases 里的每个用例运行 [名称] 技能。
+用另一个模型，按 evals/[名称]/grader.md 给每个结果打分。
+把分数表写到 evals/[名称]/results/[今天日期].md。
+列出最差的三个用例，并逐一解释为什么失败。
+然后建议对技能做一处改动，要能修掉最多的失败。</code></pre>
+<p>从此以后，流程就很简单了：改技能里的一处地方，再跑一遍，分数涨了就保留。实际工作里智能体一旦做错，就把那个例子加进用例，下次就能被抓住。等一切运转顺畅，你可以把它设成每晚自动跑。</p>
+<p>有几个细节能让数字更可信。智能体不会两次给出同样的答案，所以我会把每个用例跑三遍，看看结果的波动。一个技能这次通过、下次失败，说明有问题，而平均分会把这个问题掩盖掉。</p>
+<p>我会在每个分数旁边记下花费和耗时。一处改动让分数只涨了一点，账单却翻了一倍，未必值得保留。</p>
+<p>我还会留出五个用例，调优期间一眼都不看。每隔几周拿它们跑一次，确认技能是真的更会干这件事了，而不只是更会应付你那二十个例子。</p>
+<p>同一套测试也很擅长告诉你该删掉什么。配置用久了，会积攒各种多余的步骤，比如第二轮审查，或者几个月前谁加进来的一份长长的规则文件。把某一步打开跑一次评测、关掉再跑一次，很快就能知道它值不值得留着。</p>
+<p>新模型发布时，重跑一遍测试，就能亲眼看到它在你的工作上是不是真的更好。</p>
+<p>等你信得过这套测试了，就可以把整个循环都交给智能体。这一步会改变干活的感觉：你不用坐在那儿，技能也在不断变好。这个模式是在 Andrej Karpathy 用它让智能体改进模型训练代码之后流行起来的，用在技能文件上同样有效。</p>
+<p>这套设置是刻意收窄的。智能体只能改一个文件，就是技能本身；它只有一个要提升的数字，就是通过率。它每次只改一处，跑一遍评测，数字涨了就保留，没涨就撤销。</p>
+<p><img alt="流程图：跑评测（记录通过率）→ 读失败（挑最常见的）→ 改一处（只改技能文件）→ 再跑一次（涨了就保留，跌了就撤销），最多重复 20 次（英文原图）" height="244" src="img/02-skill-loop.jpg" width="800"/></p>
+<p class="cap">原文配图：智能体在没有你的情况下绕着这个循环转，它唯一被允许改动的就是技能文件。</p>
+<div class="box"><h4>图中文字（译）</h4><ul>
+<li><strong>标题</strong>：只有通过率上升，智能体才保留改动</li>
+<li><strong>四步</strong>：跑评测（记录通过率）→ 读失败（挑最常见的那种）→ 改一处（只改技能文件）→ 再跑一次（涨了就保留，跌了就撤销）；循环最多重复 20 次。</li>
+</ul></div>
+<pre><code>你的任务是改进 skills/weekly-update/SKILL.md。
+这是你唯一可以编辑的文件。绝不要碰用例和评分器。
+
+最多重复以下步骤 20 次：
+1. 跑评测，记录通过率。
+2. 阅读失败结果，挑出最常见的一种。
+3. 对技能做一处应该能修复它的小改动。
+4. 再跑一次评测。通过率上升就提交改动；没有上升就撤销。
+5. 在 evals/weekly-update/log.md 里加一行，写明你试了什么、结果如何。
+
+如果通过率达到 95%，提前停止。然后把五个留出的用例跑一次，并报告结果。</code></pre>
+<p>我会在下班前启动它，第二天早上再看日志。这条提示词里有两条规则让它保持诚实。如果智能体能改用例或评分器，它可能会把考试改简单，而不是把技能改好，所以这两样必须锁死。最后那几个留出的用例，则能告诉你技能是真的进步了，还是只是背熟了你的例子。</p>
+<div class="nav"><a href="5.html">← 上一章</a> · <a href="./">目录</a> · <a href="7.html">下一章 →</a></div>
+</div></body>
+</html>

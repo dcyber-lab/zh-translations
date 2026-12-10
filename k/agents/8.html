@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6. 同时跑多个智能体 — 把 AI 智能体用到强得离谱</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">把 AI 智能体用到强得离谱　8/11</p>
+<div class="nav"><a href="7.html">← 上一章</a> · <a href="./">目录</a> · <a href="9.html">下一章 →</a></div>
+<h2>6. 同时跑多个智能体</h2>
+<p>到这一步，你的配置已经了解你的生意，干活的方式跟你一样，还能告诉你它有没有在进步。顺理成章的下一步，就是同时跑多个智能体。</p>
+<p>第一次尝试，我会为三项互不依赖的任务写三份简报。每个智能体都有自己的工作空间：如果是代码，就是一个独立的 git worktree；如果是别的东西，就是一个独立的文件夹。一个跑在另一家实验室模型上的审稿者，会在你看到之前，拿你的品味文件和评测把每个结果都检查一遍。你要做的，就是读汇总，然后决定批准、打回还是取消。</p>
+<p><img alt="流程图：经理智能体分发简报给智能体 1、2、3（各自在自己的 worktree 里），结果汇总给审稿者（另一个模型），最后到“你：读一份汇总”（英文原图）" height="302" src="img/03-three-agents.jpg" width="800"/></p>
+<p class="cap">原文配图：经理负责分派工作，另一个模型负责检查，最后到你手上的只有一份汇总。</p>
+<div class="box"><h4>图中文字（译）</h4><ul>
+<li><strong>标题</strong>：三个智能体干活，一个审稿，你只读一份汇总</li>
+<li><strong>流程</strong>：经理智能体（分发简报）→ 智能体 1 / 2 / 3（各用自己的 worktree）→ 审稿者（另一个模型）→ 你（读一份汇总）。</li>
+</ul></div>
+<p>如果你没用过 worktree：每个 worktree 都是项目的一份独立副本，在各自的分支上，所以三个智能体可以同时改代码，互不干扰。</p>
+<pre><code>git worktree add ../myapp-pricing-page -b pricing-page
+git worktree add ../myapp-onboarding -b onboarding
+git worktree add ../myapp-bug-412 -b bug-412</code></pre>
+<p>最适合并行的，是那些终点清楚、背后有评测撑着的任务。那些模糊、特别吃判断力的任务，我会留在你亲自坐镇的那个会话里。</p>
+<p>你可以让一个智能体专门管理其他智能体。</p>
+<pre><code>读 brain/AGENTS.md，以及 briefs/today/ 里的三份简报。
+每份简报启动一个智能体，各自在自己的 worktree 里工作。
+某个智能体完成后，运行对应的评测和品味审查。
+给我发一份汇总：哪些交付了，哪些失败了，哪些需要我拍板。
+在三个都完成或都卡住之前，不要问我任何问题。</code></pre>
+<p>我会从两三个智能体起步。一旦跑起来，最先不够用的是你自己审看成果的时间，而你的上限在哪儿，只能一个一个往上加才摸得出来。</p>
+<p>批量审看很有帮助。如果每个智能体一完成你就去看，你根本没时间思考。所以我会让每个智能体把进度写进日志文件，一天集中看两次。</p>
+<p>另外，最好有一个待办文件夹，放着已经写好的简报。智能体完成的时间点没个准，有了待办，经理不用等你就能派出下一项工作。往里补充的好时机是傍晚，趁活还在脑子里，用嘴说出来。</p>
+<p>也不是每项任务都得用最强的模型。我会把最强的用在规划和审查上，中间大量的活交给更快、更便宜的模型。</p>
+<p>迟早有一天，你还没到午饭就把用量额度用完了，然后琢磨要不要多付点钱。我会先问一个问题：你的智能体是在等额度，还是在等你？如果是在等你，再多一份订阅也改变不了什么，更好的简报才行。</p>
+<p>如果它们真的卡在额度上，我会先加一家别的实验室的套餐，这样审稿的模型就和干活的模型不是同一个。之后再给干活最多的那家加席位。顶级套餐每个每月要两百来美元，叠上十几个就是一笔实打实的开销，只有当你手上真有那么多写得清清楚楚、随时能派出去的活时，才划算。</p>
+<p>不管最后为哪家付钱，我都会把记忆、技能和评测作为纯文本文件放在自己的文件夹里。最好的模型一直在换，纯文本文件能让你把当下最好的那个，对准你搭起来的一切。</p>
+<div class="nav"><a href="7.html">← 上一章</a> · <a href="./">目录</a> · <a href="9.html">下一章 →</a></div>
+</div></body>
+</html>

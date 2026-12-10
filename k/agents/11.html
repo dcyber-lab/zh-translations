@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>写在最后 — 把 AI 智能体用到强得离谱</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">把 AI 智能体用到强得离谱　11/11</p>
+<div class="nav"><a href="10.html">← 上一章</a> · <a href="./">目录</a> · <span>下一章 →</span></div>
+<h2>写在最后</h2>
+<p>如果你一口气读完了，大概会觉得东西太多（我懂）。实际上，它不过是几个文本文件加上几个习惯，而且不必按顺序，也不必一次全搭好。</p>
+<div class="pq">每一部分都是同一个动作：把脑子里的东西写下来，放到智能体读得到的地方。</div>
+<p>让我印象很深的是，这份指南的每一部分其实都是同一个动作。你把原本只存在于你脑子里的东西——你想要什么、你知道什么、你怎么干一件活、什么才算好——写下来，放到智能体读得到的地方。</p>
+<p>而且越往后越轻松。第一个技能要花不少工夫，到第十个就很快了，因为那时记忆文件夹和品味文件已经替你把大部分话都说了。</p>
+<p>这些文件也会比工具活得更久。几个月后会有更好的模型，大概也会有更好的应用来跑它，而你写下来的一切，到了那里照样能用。</p>
+<p>开头我说过，大多数人天天在用 AI，却只用出了它一小部分的能耐。我认为这个差距之所以存在，主要是因为从一个聊天窗口走到一套能干活的配置，这条路一直没人带，只能靠每个人自己摸索。那些占到优势的人，用的模型和其他人一样；现在你也知道，他们在模型外面搭了些什么。</p>
+<p>如果这份指南你只做一件事，那就今天把记忆文件夹建起来。有了它，其他一切都会变得容易。</p>
+<p>我为你加油。<br/>Greg Isenberg<br/>（@startupideaspod 主持人 · 写作见 gregisenberg.com）</p>
+<div class="box"><h2>要点回顾</h2><ol>
+<li>差距不在模型，而在模型外面那套配置：简报、记忆、技能、评测、品味。把它们存成纯文本文件，换工具、换模型都能带走。</li>
+<li>简报：目标、背景、完成标准、避免、自查，最后一句“先问我最多五个问题”最管用；结果不对就改简报，别手改输出。</li>
+<li>记忆：一个 brain/ 文件夹，AGENTS.md 定规则；每个任务结束都让智能体更新它，每个文件不超过一页，每周清理一次；会话常开新的，用 handoff.md 交接。</li>
+<li>技能：先和智能体一起把活做对，再让它写成一页 SKILL.md；description 用你平时的说法写，步骤里写上原因，每次纠正都加一行。</li>
+<li>评测：先读三十次真实会话找出常见失败，再攒二十个真实用例（至少三分之一是难的），用另一个模型按“通过/不通过”打分；改一处、测一次，涨了才留，并留出五个用例防止过拟合。</li>
+<li>自动改进循环：智能体只准改技能文件、只盯通过率，用例和评分器锁死。</li>
+<li>品味靠“否决”积累进 taste.md，再交给审稿智能体；能动性靠“烦心事清单”和“不接受第一个不行”来练，并在 AGENTS.md 里写明哪些事可以不问就做。</li>
+<li>多智能体：两三个起步，各占一个 worktree，换一家的模型来审，你只看汇总；额度不够时先问清是在等额度还是在等你。</li>
+<li>接入工具从只读开始；晨间简报 + 夜间复盘，让配置每天自己变好；不可撤销的操作一律“先问我”，新例行任务先跑两周草稿模式。</li>
+<li>只做一件事的话：今天就把记忆文件夹建起来。</li>
+</ol></div>
+<div class="nav"><a href="10.html">← 上一章</a> · <a href="./">目录</a> · <span>下一章 →</span></div>
+<p class="meta">全文完。<a href="../../articles/gregisenberg-dangerously-good-with-ai-agents/">网页版</a> · <a href="https://x.com/gregisenberg/status/2128546860163879229">英文原文</a> · <a href="../">全部 Kindle 版</a></p>
+</div></body>
+</html>
