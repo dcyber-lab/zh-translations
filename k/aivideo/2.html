@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一、工具层：让 Claude 当总导演，我只和它沟通 — Claude code/Codex+Seedance AI视频：从一个想法到成片的全流程</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">Claude code/Codex+Seedance AI视频：从一个想法到成片的全流程　2/11</p>
+<div class="nav"><a href="1.html">← 上一章</a> · <a href="./">目录</a> · <a href="3.html">下一章 →</a></div>
+<h2>一、工具层：让 Claude 当总导演，我只和它沟通</h2>
+<p>我用到的一共有3个模型，Claude code、Codex、Seedance，外加两个工具：ffmpeg 和 Python。</p>
+<p>模型之间的分工都是各不相同的，最主要的就是Claude code，它是总导演，而其他2个都接入到Claude中，让Claude去调用就行。</p>
+<p><img alt="Claude 总导演分工示意图（原文配图）" height="450" src="img/01-roles.jpg" width="800"/></p>
+<p class="cap">原文配图：Claude 总导演——“我”只和 Claude 沟通，Claude 调用 Codex（画师）出图、Seedance（动画师）生成视频。</p>
+<p>这样设置的一个好处就是全程我就只需要和Claude沟通就好，不需要切窗口，或者到处复制粘贴，非常省事，而且效率很高。</p>
+<p>如果暂时没有Claude，那就用Codex也可以，只是我感觉Claude会更聪明一点，然后审美高一些，但具体干的活codex都可以干。</p>
+<p>然后就是如何把Seedance和Codex接入Claude Code，非常简单，如果你的电脑上本来就安装有Claude和Codex，你就直接给Claude说图片你去调用Codex生成就行，而Seedance就去火山引擎注册一个账号，然后申请API key，然后你就让Claude自己去把该写的脚本写好，按照它的要求填好Key就可以了，剩下的事情它帮你搞定。</p>
+<p>各个模型的分工可以看这张表：</p>
+<div><table>
+<thead><tr><th>角色</th><th>负责</th></tr></thead>
+<tbody>
+<tr><td>我</td><td>选方向、确认画风、批准花钱；看动态、听声音</td></tr>
+<tr><td>Claude（导演）</td><td>写故事和分镜，写所有提示词，检查每张图和每段视频，写代码做后期</td></tr>
+<tr><td>Codex（画师）</td><td>画设定图、样帧和每个镜头的首尾帧</td></tr>
+<tr><td>Seedance（动画师）</td><td>把首尾帧变成几秒钟的视频</td></tr>
+</tbody></table></div>
+<p>这种设计的一个重要原则就是：</p>
+<p>提示词只要改几个字，重画一张图也不额外花钱，但是重新生成视频却要按秒付钱（都知道seedance有多贵吧！）。</p>
+<p>所以能在文字里发现的错，就不要留到图上。</p>
+<p>能在图上发现的错，不要留到视频上。</p>
+<p><img alt="错误越早发现越省钱示意图（原文配图）" height="450" src="img/02-mistakes.jpg" width="800"/></p>
+<p class="cap">原文配图：“错误越早发现，越省钱”——文字（改几个字，不花钱）→ 图（重画一张，不额外花钱）→ 视频（重新生成，按秒付钱）。</p>
+<p><strong>我把这种协作模式，写成了完整提示词，做视频前先把这段发给 Claude/codex就行：</strong></p>
+<pre><code>你当这支短片的总导演，全程负责，我只和你沟通。
+开工前先做两件事：
+1. 问我：片长、画幅、总预算、要不要配乐和字幕。
+2. 检查 Codex、ffmpeg、Python 和 ARK_API_KEY 能不能用，缺什么告诉我。
+
+记住所有文件都放在一个新的项目文件夹里。
+
+分工：
+- 你：写故事和分镜，写所有提示词，调用其他模型，抽帧放大检查每张图和每段视频，用 ffmpeg 和 Python 写代码做后期。
+- Codex（画师）：画设定图、样帧和每个镜头的首尾帧。你不自己画。
+
+如果你就是 Codex，就用你自己的生图工具。
+
+- Seedance（动画师）：把首尾帧变成几秒钟的视频。
+
+- 我：选方向、确认画风、批准花钱、看动态、听声音。
+
+调用 Codex：
+codex exec --skip-git-repo-check -s read-only -i 参考图.png - &lt; 提示词.txt
+提示词开头写：Use your image generation tool to create exactly ONE image. Do not run shell commands.
+画好的图在 ~/.codex/generated_images/&lt;日志里的 session id&gt;/。
+
+调用 Seedance：
+POST https://ark.cn-beijing.volces.com/api/v3/contents/generations/tasks
+key 在环境变量 ARK_API_KEY 里，不要打印出来。请求格式查火山方舟文档。
+模型选 doubao-seedance-2-5-260628（720p 约 ¥1.5/秒）或 doubao-seedance-2-0-mini-260615（720p 约 ¥0.5/秒），价格以账单为准。
+
+总原则：把错误挡在花钱之前。文字里能发现的错，不留到图上；图上能发现的错，不留到视频上。
+
+规矩：
+1. 我确认故事前，不画任何图。
+2. 我确认画风前，不画正式镜头。
+3. 提交视频生成前，另开一个 agent 审核提示词和图片的每个细节，它只挑错，不改文件。通过后报价，我同意才提交。
+4. 视频有问题，先想能不能用代码修，修不了才重拍，只拍这一镜。
+5. 新版本存新文件，不覆盖、不删除旧文件。
+6. 你看不到真正的动态，也听不到声音。没看过、没听过的东西，要明确告诉我。
+7. 不充值，不买额度。接口返回欠费就停，把已有的片段先粗剪给我看。</code></pre>
+<hr/>
+<div class="nav"><a href="1.html">← 上一章</a> · <a href="./">目录</a> · <a href="3.html">下一章 →</a></div>
+</div></body>
+</html>

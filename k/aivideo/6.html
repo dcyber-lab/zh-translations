@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>二·4、出每个视频片段的首尾帧图片 — Claude code/Codex+Seedance AI视频：从一个想法到成片的全流程</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">Claude code/Codex+Seedance AI视频：从一个想法到成片的全流程　6/11</p>
+<div class="nav"><a href="5.html">← 上一章</a> · <a href="./">目录</a> · <a href="7.html">下一章 →</a></div>
+<h2>4、出每个视频片段的首尾帧图片</h2>
+<p>画风和设定图都确定了之后，就可以开始画每个镜头的首尾帧了。</p>
+<p>首尾帧就是这个镜头的第一张画面和最后一张画面。</p>
+<p><img alt="首尾帧示意图（原文配图）" height="450" src="img/05-first-last-frames.jpg" width="800"/></p>
+<p class="cap">原文配图：首帧（第一张画面）、尾帧（最后一张画面），中间由 Seedance 把中间这段变成视频。</p>
+<p>这是降低抽卡率最关键的一步。</p>
+<p>因为如果只靠文字生成视频，模型很容易出逻辑错误。</p>
+<p>而且有些东西，比如雨、帽子、纹身，只写在文字里的根本不行，经常拍着拍着就没了，所以这些小物件必须在首帧和尾帧都画上才稳当。</p>
+<p>画的时候按这个顺序来：</p>
+<ul>
+<li>不要一上来就开画，让AI把每个镜头的首帧画什么、尾帧画什么、中间发生什么都写出来，让审核agent审核过了再画，这样能省很多 Codex 额度。（一个非常离谱的事情是自从openai合并额度之后，我感觉生成不了几张图片就没有额度了）</li>
+<li>先画内容最多的那张，一般就是尾帧，然后在尾帧上改出首帧，这样可以保证两张图的摄影机位置和构图是一样的。</li>
+<li>画同一个地点、同一个机位的镜头，直接在前一张图上改，不需要重新画，codex支持图片的局部改动。</li>
+<li>如果镜头的运动设定是要慢慢推近，那尾帧可以直接把首帧裁一块然后放大。因为如果首帧和尾帧的构图完全一样，那这个镜头就等于不动，再生成视频的时候就没有慢慢推进的效果。</li>
+<li>Codex 出的图不一定正好是 16:9，提交给 Seedance 之前要检查一遍，有问题要提前让ai裁好，首帧和尾帧的尺寸也要保持一样。</li>
+</ul>
+<p><strong>还有这些地方很容易出错，画完也要让ai检查一遍，我整理成了提示词，发给AI，让他照着检查：</strong></p>
+<pre><code>首尾帧画完了，帮我按下面这些逐条检查，每张图都要放大看。有问题就告诉我是哪张图、哪里不对，我同意了再改。
+材料：[首帧]、[尾帧]、[设定图]、[这个镜头的分镜]
+
+1. 动作要用到的东西，首帧里必须有。比如后面要拿杯子，首帧里就要看得到杯子，否则杯子会凭空冒出来。
+2. 别人的反应要提前摆好。一段视频就是一个镜头，没法中途切过去拍别人，所以首帧里要安排好：一个人在前面做事，另一个人在后面，脸朝着镜头。
+3. 很多人一起出现时，不能摆同一个姿势，不然模型会让所有人同时动。
+4. 给动作留出空间。东西要落到、飘到的地方要提前空出来，人的头顶也要留点空。
+5. 风往哪边吹要统一，不能围巾往左飘，床单却往右飘。
+6. 缩小到手机大小看一遍，远处的人太小、看不清就要改。
+7. 放大看有没有多余的东西，比如多一个水壶，或者多一条奇怪的细线。
+8. 把首帧和尾帧叠在一起看有没有错位。不该变的地方两张图必须一样。比如墙的颜色不一样，视频里墙就会慢慢变色；杯子大了一点，视频里杯子就会慢慢变大。
+
+要改图的时候注意两点：
+- Codex 就算只改一小块，也会把整张图重新处理一遍。所以只改一小块时，要把改好的那一块贴回原图。
+- Codex 的额度用完了就等它恢复，不要买额度，也不要一次同时画太多张。</code></pre>
+<div class="nav"><a href="5.html">← 上一章</a> · <a href="./">目录</a> · <a href="7.html">下一章 →</a></div>
+</div></body>
+</html>

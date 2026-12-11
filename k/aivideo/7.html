@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>二·5、写视频提示词，提交前审核 — Claude code/Codex+Seedance AI视频：从一个想法到成片的全流程</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">Claude code/Codex+Seedance AI视频：从一个想法到成片的全流程　7/11</p>
+<div class="nav"><a href="6.html">← 上一章</a> · <a href="./">目录</a> · <a href="8.html">下一章 →</a></div>
+<h2>5、写视频提示词，提交前审核</h2>
+<p>首尾帧画好以后，就可以写视频提示词了。</p>
+<p>我之前每次遇到生成的画面有问题，我就觉得是视频模型不行，但后来我发现很多时候都是提示词的问题。</p>
+<p>所以出了问题要先怀疑提示词，然后再去怀疑模型，当然了怀疑了也没撒用，还是得老实重新拍，但是无论如何都要把提示词写精细。</p>
+<p>这里我强烈推荐固定用七段式的提示词，把每一秒发生什么都写下来：</p>
+<pre><code>【画风】[一句话写画风，比如：干净的现代 2D 手绘动画，平涂色块，线条利落，没有颗粒和纹理]。整段的画风、颜色、人物设计与首帧和尾帧完全一致。
+【镜头】整段 [X] 秒，[景别]，[机位]，[运镜；不动就写“不推不拉不摇，不切镜”]。
+【构图与配色】[人和东西在画面哪里，墙和光是什么颜色。要和首帧对得上]
+【人物】[每个人的长相、衣服、固定道具，写死]
+【逐秒】
+0–0.2 秒：画面完全静止，和首帧一模一样。
+[每一段：谁做什么，表情怎么变，手放在哪、不能碰什么，往画面哪边]
+最后 0.3 秒：所有人完全停住，画面与尾帧完全一致。
+【声音】只有 [看得见原因的声音]。人物不说话。
+【约束】画面里一直只有首帧这几个人和这些东西，脸和身形全程不变，一镜到底。画面干干净净，没有文字、字幕、水印。
+</code></pre>
+<p>下面这张表是模型最容易犯的错，以及我试过的有用的写法，写提示词的时候可以对着查一下：</p>
+<div><table>
+<thead><tr><th>模型容易犯的错</th><th>应该怎么写</th></tr></thead>
+<tbody>
+<tr><td>一群人同时做同一个动作</td><td>写清楚谁先谁后：“老爸第一个……过一两秒老奶奶才……小女孩最后……”，首帧也不要摆同一个姿势</td></tr>
+<tr><td>本来该风做的事，人自己动手做了，比如邮差用手掀开邮包</td><td>写清楚原因，再写上“两只手从头到尾都没有碰邮包”</td></tr>
+<tr><td>云、月亮、植物长出眼睛和嘴巴</td><td>不要写“卡通云”，要写“蓬松的灰白色积云，只有棉絮一样的纹理和阴影”，动作也只写它怎么移动</td></tr>
+<tr><td>人往反方向走</td><td>方向要按画面来写：“朝画面左边走，跨过左边的店门”</td></tr>
+<tr><td>一句话有两种意思，比如写“窗户后面的老人”，结果车里冒出了人</td><td>写得更具体：“左上角石头房子的窗口里”，再加上“驾驶座一直空着”</td></tr>
+<tr><td>东西的数量变了</td><td>把数量直接写出来：“只有一封黄信封，之后他怀里全是白信封”</td></tr>
+<tr><td>写“不要怎么样”经常没用，比如写了“壶嘴不出水”还是出水</td><td>尽量改成正面的说法：“画面里一直只有首帧这几个人”</td></tr>
+<tr><td>模型会自己联想道具的用法，比如壶总是出水</td><td>干脆不让这个道具出现在有动作的镜头里</td></tr>
+<tr><td>东西凭空出现</td><td>只用首帧里已经有的东西</td></tr>
+<tr><td>东西突然飞走或者瞬间移动</td><td>写清楚它是怎么动的：“顺着后脑勺往后一滑，接住，扣回头上”</td></tr>
+<tr><td>雨、帽子、纹身拍着拍着就没了</td><td>首帧和尾帧都画上</td></tr>
+<tr><td>闪电画得太写实</td><td>写“云里闪一下白光”，再把开头剪掉</td></tr>
+<tr><td>一个镜头动作太多就乱了</td><td>每个镜头只写一两个主要动作</td></tr>
+<tr><td>动作的时间和写的不一样</td><td>写的时间只能算大概，多留一点时间，后期再用剪辑和变速对上节拍</td></tr>
+<tr><td>镜头推得没有写的那么明显</td><td>后期让 Claude 用代码再推一点</td></tr>
+<tr><td>人的嘴自己在动</td><td>写明“人物不说话”，还动就用代码修</td></tr>
+<tr><td>写了“没有音乐”还是混进了音乐（Seedance 2.5）</td><td>片段自带的声音不用，后期另外加</td></tr>
+<tr><td>结尾几帧突然跳到尾帧的样子（Seedance 2.5）</td><td>后期选一张没问题的画面，后面都停在这一张</td></tr>
+<tr><td>第一张画面特别锐（Seedance 2.5）</td><td>直接把这一张去掉</td></tr>
+<tr><td>视频越到后面越暗越冷（Seedance 2.0 mini）</td><td>每条视频都按它自己的首帧把颜色调回来</td></tr>
+</tbody></table></div>
+<p>还有一个我经常用的方法就是：每条视频提交之前，都要另开一个 agent，把提示词和图片的每个细节核对一遍。它审核通过之后才能提交给seedance。</p>
+<p>这一步非常有用，我用这个方法帮我查出过很多问题，比如两张图里的杯子大小差了 13%，帽檐一张有一张没有，左右写反了。</p>
+<p>这也是我的抽卡率极低的原因。</p>
+<p><strong>提交前审核的提示词，新开一个 agent 发给它：</strong></p>
+<pre><code>你是审核，只读不改。这个镜头马上要提交视频生成，花的是真钱。
+材料：[提示词文件]、[首帧]、[尾帧]、[设定图]、[分镜表]、[配色规则]。
+逐项核对，放大看图：
+1. 提示词的每句话和两张图对得上吗？（位置、左右、颜色、人数、道具数量、衣服、表情）
+2. 两张图的机位、大小、背景一致吗？
+3. 和设定图、配色规则、前后镜头对得上吗？
+4. 动作现实吗？每个动作的原因写了吗？手放在哪？
+5. 模型可能在哪里出错？（同时动作、凭空出现、长脸、走反方向、歧义词）
+最后只写“通过”或“不通过”。不通过就逐条列出要改什么。</code></pre>
+<div class="nav"><a href="6.html">← 上一章</a> · <a href="./">目录</a> · <a href="8.html">下一章 →</a></div>
+</div></body>
+</html>
