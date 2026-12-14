@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>四条评测规则：来自 Uber、Anthropic、Microsoft 和 Vercel — 评测工程入门：给 AI 智能体的指令写测试</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">评测工程入门：给 AI 智能体的指令写测试　4/8</p>
+<div class="nav"><a href="3.html">← 上一章</a> · <a href="./">目录</a> · <a href="5.html">下一章 →</a></div>
+<h2>四条评测规则：来自 Uber、Anthropic、Microsoft 和 Vercel</h2>
+<p>Uber、Anthropic、Microsoft 和 Vercel 都公开过自己怎样测试智能体。从这四个团队的经验里，能提炼出好评测的四条规则：</p>
+<p><img alt="四宫格：1 Start every run from zero；2 Keep the rule out of the prompt；3 Grade the final state；4 Run each version 5 times（英文原图）" height="390" src="img/07-four-rules.jpg" width="800"/></p>
+<p class="cap">原文配图：好评测的四条规则。</p>
+<div class="box"><h4>图中文字（译）</h4><ul>
+<li><strong>1 每次运行都从零开始</strong>：全新副本；划掉“个人 skill”“记忆”。</li>
+<li><strong>2 别把规则写进提示词</strong>：提示词 → 智能体 ← AGENTS.md（规则写在这里）。</li>
+<li><strong>3 给最终状态打分</strong>：看环境（代码、数据库）；划掉智能体说的“完成了”“能用了”。</li>
+<li><strong>4 每个版本跑 5 次</strong>：带规则 / 不带规则，各 5 格。</li>
+</ul></div>
+<ul>
+<li><strong>1. 每次运行都从零开始。</strong>每次运行都要有新会话、全新的仓库副本和独立的环境，比如一个 Docker 容器，或一个空的 home 目录。智能体只该看到仓库里的东西，看不到你机器上的任何东西：没有个人 skill，没有记忆，也没有个人的 CLAUDE.md。Uber 就是在这样的“洁净室”（clean room）里测试其 5,000 个智能体 skill 的每次改动：“洁净室能揪出对作者笔记本电脑的依赖。”</li>
+<li><strong>2. 别把规则写进提示词。</strong>提示词要写得像真实的请求，比如一份 bug 报告。如果提示词里本身就含有你要评测的规则，结果就会是假阳性（false positive）。Microsoft 的说法是：把评判标准写进提示词，“最后你测的，就成了智能体能不能看懂你的评分表”。</li>
+<li><strong>3. 给最终状态打分。</strong>Anthropic 评的是“试验结束时环境里的最终状态”：文件、数据库里的行、发出去的消息。智能体的最后一条消息，只是对这个状态的一份汇报，未必能反映整个执行过程。</li>
+<li><strong>4. 每个版本跑 5 次。</strong>只跑一次，可能是碰巧过的。Vercel 的评测指南是 4 个任务 × 4 个变体 × 5 次尝试，一共 80 次试验。</li>
+</ul>
+<div class="pq">把评判标准写进提示词，最后你测的，就成了智能体能不能看懂你的评分表。</div>
+<div class="nav"><a href="3.html">← 上一章</a> · <a href="./">目录</a> · <a href="5.html">下一章 →</a></div>
+</div></body>
+</html>

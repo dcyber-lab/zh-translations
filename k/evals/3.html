@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>评测的三块基石 — 评测工程入门：给 AI 智能体的指令写测试</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">评测工程入门：给 AI 智能体的指令写测试　3/8</p>
+<div class="nav"><a href="2.html">← 上一章</a> · <a href="./">目录</a> · <a href="4.html">下一章 →</a></div>
+<h2>评测的三块基石</h2>
+<p>要回答这个问题，你需要三样东西：测试用例（test case）、评分器（grader）和分数（score）。</p>
+<p><img alt="流程图：1 测试用例（一个提示词和一份全新的仓库副本）分出 5 次运行，经 2 评分器判为 4 次通过、1 次失败，汇总成 3 分数 4/5（英文原图）" height="334" src="img/03-building-blocks.jpg" width="800"/></p>
+<p class="cap">原文配图：评测的三块基石。</p>
+<div class="box"><h4>图中文字（译）</h4><ul>
+<li><strong>1 测试用例</strong>：一个提示词，加一份全新的仓库副本。</li>
+<li><strong>2 评分器</strong>：运行 1～5，逐次判定——4 次“通过”，第 3 次“失败”。</li>
+<li><strong>3 分数</strong>：4/5，即 5 次运行中 4 次通过。</li>
+</ul></div>
+<h3 id="sec-blocks-1">1. 测试用例</h3>
+<p>测试用例就是一个提示词，加上一份全新的仓库副本。每次运行都从同一个状态出发。</p>
+<p>它是一个你的规则必须生效的任务。比如规则是关于修 bug 的，那提示词就是一份 bug 报告，状态就是带着这个 bug 的仓库。</p>
+<p>💡 测试用例就从智能体最近犯过的错里找：一个被你打回的 pull request、一条被智能体跳过的规则，或者一次线上事故。</p>
+<h3 id="sec-blocks-2">2. 评分器</h3>
+<p>评分器是判断某一次运行算通过还是失败的逻辑。一个测试用例可以配多个评分器，一个评分器也可以包含多项检查。</p>
+<p>评分器分三类：</p>
+<ul>
+<li><strong>代码评分器（code grader）：</strong>一段脚本，负责跑测试、读 diff，或者在运行记录（transcript）里搜索。又快又便宜，每次给出的结果都一样。</li>
+<li><strong>LLM 评委（LLM judge）：</strong>让第二个模型读结果，按你定的标准打分。脚本判断不了的事它能判断，比如某个修复是不是过度设计了。代价是要花 token，而且两次运行给出的结论可能不一样。</li>
+<li><strong>人工评分（human grader）：</strong>你亲自去读运行记录。这是最慢的办法，但要弄清代码评分器或 LLM 评委判得准不准，它也是最靠得住的办法。</li>
+</ul>
+<p><img alt="三层金字塔：底层黄色 CODE GRADER，中层 LLM JUDGE，顶层 HUMAN GRADER，每层右侧列出优缺点（英文原图）" height="402" src="img/04-grader-pyramid.jpg" width="800"/></p>
+<p class="cap">原文配图：评分器金字塔。</p>
+<div class="box"><h4>图中文字（译）</h4><ul>
+<li><strong>底层 · 代码评分器——能用就用</strong>：✓ 又快又便宜　✓ 每次结论相同　✗ 只能判断脚本判断得了的事</li>
+<li><strong>中层 · LLM 评委——必要时才用</strong>：✓ 能判断脚本判断不了的事　✗ 要花 token　✗ 结论可能变</li>
+<li><strong>顶层 · 人工评分——用来校验</strong>：✓ 能找出判错的结论　✗ 最慢</li>
+</ul></div>
+<p>💡 默认用代码评分器，必要时才请 LLM 评委，再由人来校验它们。对编程智能体来说，大多数检查用代码评分器就能搞定。</p>
+<p>评分器衡量的评测指标分三类：</p>
+<ul>
+<li><strong>结果（outcome）：</strong>智能体做出了什么？</li>
+<li><strong>轨迹（trajectory）：</strong>智能体是怎么做到的？</li>
+<li><strong>成本（cost）：</strong>这次运行花了多少？</li>
+</ul>
+<p><img alt="树状图：EVAL METRICS 分为 OUTCOME、TRAJECTORY、COST 三支，每支下面列出具体指标（英文原图）" height="450" src="img/05-eval-metrics.jpg" width="800"/></p>
+<p class="cap">原文配图：评测指标的三大类。</p>
+<div class="box"><h4>图中文字（译）</h4><ul>
+<li><strong>结果</strong>（智能体做出了什么？）：正确性——结果对不对？任务完成度——任务做完了吗？提示词一致性——遵循指令了吗？</li>
+<li><strong>轨迹</strong>（智能体是怎么做到的？）：计划质量——计划贴合任务吗？计划遵循度——照计划执行了吗？工具正确性——调用的工具对吗？参数正确性——参数对吗？步骤效率——有没有多余的步骤？MCP 使用——MCP 服务器用得好不好？</li>
+<li><strong>成本</strong>（这次运行花了多少？）：轮次——走了几步？token——花了多少？时间——用了多久？</li>
+</ul></div>
+<p>💡 先查结果。只有当规则关乎步骤顺序时，比如“提交之前先跑测试”，才加上轨迹指标。成本指标留给性能优化。</p>
+<h3 id="sec-blocks-3">3. 分数</h3>
+<p>智能体把测试用例跑 N 遍，分数就是成功的次数除以总次数。</p>
+<p>评测第一次跑出来的分数就是你的基线（baseline）。把它存进仓库，和评测放在一起。</p>
+<p>以后只要指令、模型或 harness 有了变化，就把评测再跑一遍，拿新分数和基线比：</p>
+<p><img alt="三行对比：改动前和改动后各 5 格，箭头指向结论：NO REGRESSION、REGRESSION、IMPROVEMENT（英文原图）" height="318" src="img/06-baseline.jpg" width="800"/></p>
+<p class="cap">原文配图：拿新分数对照基线。</p>
+<div class="box"><h4>图中文字（译）</h4><ul>
+<li>改动前 5/5 → 改动后 5/5：<strong>无回归</strong>，这次改动什么也没弄坏。</li>
+<li>改动前 5/5 → 改动后 2/5：<strong>回归</strong>，这次改动破坏了原有行为。</li>
+<li>改动前 2/5 → 改动后 5/5：<strong>改进</strong>，改动有效，留着它。</li>
+</ul></div>
+<p>单独一条规则也能这样测：带着这条规则跑一遍评测，去掉它再跑一遍。两次分数一样，说明这条规则什么也没改变，可以删了。</p>
+<div class="pq">两次分数一样，说明这条规则什么也没改变，可以删了。</div>
+<p>💡 能用钩子（hook）或脚本强制执行的规则，就别拿评测去测。比如“永远不要读取 .env”，应该放进 PreToolUse 钩子里。</p>
+<p class="note box">译注：PreToolUse 是 Claude Code 的一种钩子，在智能体调用工具之前触发，可以直接拦下这次调用。规则交给钩子执行，就是百分之百生效，不必再统计“遵守了几次”。</p>
+<div class="box"><p><strong>三块基石速查</strong></p><ul><li><strong>1、测试用例 = 提示词 + 全新仓库副本</strong>：一个规则必须生效的任务；素材取自最近的失败：被打回的 PR、被跳过的规则、线上事故。</li><li><strong>2、评分器 = 判定一次运行过没过</strong>：代码评分器为主，LLM 评委补位，人工校验；先查结果，涉及步骤顺序再查轨迹，优化性能时看成本。</li><li><strong>3、分数 = 成功次数 ÷ 总次数</strong>：第一次的分数存为基线；指令、模型、harness 一变就重跑，和基线对照，判断是回归还是改进。</li></ul><p class="cap">译者配图：把本节三部分的要点和 💡 提示汇总到一处。</p></div>
+<div class="nav"><a href="2.html">← 上一章</a> · <a href="./">目录</a> · <a href="4.html">下一章 →</a></div>
+</div></body>
+</html>

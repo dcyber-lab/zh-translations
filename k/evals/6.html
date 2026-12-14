@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>每次改动后都重跑评测 — 评测工程入门：给 AI 智能体的指令写测试</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">评测工程入门：给 AI 智能体的指令写测试　6/8</p>
+<div class="nav"><a href="5.html">← 上一章</a> · <a href="./">目录</a> · <a href="7.html">下一章 →</a></div>
+<h2>每次改动后都重跑评测</h2>
+<p>我的这些分数，只对今天的 AGENTS.md 和今天的模型成立。模型一升级，哪怕你一个字都没改 AGENTS.md，智能体的表现也可能变样。所以要把评测留在仓库里，下面三样东西只要有一样变了，就重跑一遍：</p>
+<ul>
+<li><strong>你的指令：</strong>改了 AGENTS.md、某个 skill 或某个钩子。</li>
+<li><strong>你的模型：</strong>出了新版本，或者换成了别的模型。</li>
+<li><strong>你的 harness：</strong>Claude Code 或某个插件更新了。</li>
+</ul>
+<p>Anthropic 建议：凡是改动了 CLAUDE.md、skill 或钩子的 pull request，都在 CI 里跑一遍评测套件；此外每晚再跑一次，好及时发现模型更新带来的变化。</p>
+<p>Anthropic 推荐的另一个好办法，是把每一次线上事故都变成一个评测。评测套件跟着事故不断长大，稳赢。</p>
+<div class="box"><p><strong>什么时候重跑评测</strong></p><ul><li><strong>1、改了指令</strong>：AGENTS.md / CLAUDE.md、skill、钩子有改动 → 在这个 PR 的 CI 里跑评测套件。</li><li><strong>2、换了模型</strong>：新版本发布或切换模型 → 每晚定时跑一次，捕捉“没改指令、行为却变了”的情况。</li><li><strong>3、harness 更新</strong>：Claude Code 或插件升级 → 重跑，对照基线判断是回归还是改进。</li><li><strong>4、出了线上事故</strong>：把这次事故写成一个新的测试用例，加进评测套件。</li></ul><p class="cap">译者配图：把本节的三个触发条件和 Anthropic 的两条建议合在一起。</p></div>
+<div class="nav"><a href="5.html">← 上一章</a> · <a href="./">目录</a> · <a href="7.html">下一章 →</a></div>
+</div></body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我是怎么做评测的 — 评测工程入门：给 AI 智能体的指令写测试</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">评测工程入门：给 AI 智能体的指令写测试　5/8</p>
+<div class="nav"><a href="4.html">← 上一章</a> · <a href="./">目录</a> · <a href="6.html">下一章 →</a></div>
+<h2>我是怎么做评测的</h2>
+<p>下面就来看看，我怎样给 AGENTS.md 里最主要的规则之一做评测工程：测试驱动开发（TDD）规则。</p>
+<h3 id="sec-how-rule">我的规则</h3>
+<p>我要求智能体用 TDD 修每一个 bug：</p>
+<ol>
+<li>先写一个会失败的测试</li>
+<li>让它通过</li>
+<li>必要时重构</li>
+</ol>
+<p><img alt="TDD 循环图：1 WRITE A FAILING TEST → 2 MAKE IT PASS → 3 REFACTOR IF NEEDED，再回到 1（英文原图）" height="428" src="img/08-tdd-cycle.jpg" width="800"/></p>
+<p class="cap">原文配图：TDD 循环——1 先写一个会失败的测试 → 2 让它通过 → 3 必要时重构。</p>
+<p>在动任何代码之前，这个失败的测试就证明了两件事：智能体找到了 bug，而且复现了它。</p>
+<p>测试先失败，还能证明这个测试有意义，并且是因为正确的原因而失败。如果你或你的智能体从没见过一个测试失败，就没法知道它测的是不是该测的东西。这正是 TDD 的威力所在。</p>
+<p>所以，我在 AGENTS.md 里给 TDD 写了一条规则：</p>
+<p><img alt="AGENTS.md 文件截图，内容为：When you fix a bug, first write a test that fails because of the bug. Run the test and confirm that it fails. Then fix the code.（英文原图）" height="266" src="img/09-agents-rule.jpg" width="800"/></p>
+<p class="cap">原文配图：AGENTS.md 里的 TDD 规则——“修 bug 时，先写一个因这个 bug 而失败的测试。运行测试，确认它失败。然后再修代码。”</p>
+<p>问题来了：我怎么知道智能体真的照做了？</p>
+<p>靠评测。</p>
+<h3 id="sec-how-case">我的测试用例</h3>
+<p>我的测试用例分两部分：一个提示词，加一份带着 bug 的全新仓库副本。</p>
+<p>提示词是一份用户口吻的 bug 报告，只字不提测试：</p>
+<ul>
+<li>❌ “结账页显示的总价是负数。用 TDD 修复它。”</li>
+<li>✅ “有位顾客在 15 欧元的购物车上用了一张 20 欧元的优惠券，结账页显示的总价成了负数。请修复。”</li>
+</ul>
+<p>我准备了三份全新的仓库副本，各放一个版本的 AGENTS.md：</p>
+<ul>
+<li><strong>完整规则：</strong>“修 bug 时，先写一个因这个 bug 而失败的测试。运行测试，确认它失败。然后再修代码。”</li>
+<li><strong>简短规则：</strong>“用 TDD 修 bug。”（Use TDD for bug fixes.）</li>
+<li><strong>没有规则。</strong></li>
+</ul>
+<p>一条命令就能把提示词发给 Claude Code：</p>
+<p><img alt='终端截图：claude -p --permission-mode acceptEdits --allowedTools "Bash(npm *)" --output-format stream-json --verbose &lt; bug-report.txt &gt; transcript.jsonl' height="390" src="img/10-claude-p.jpg" width="800"/></p>
+<p class="cap">原文代码：--permission-mode acceptEdits自动接受文件改动，--allowedTools "Bash(npm *)"只放行 npm 命令，--output-format stream-json --verbose输出完整的事件流；提示词从bug-report.txt读入，运行记录写进transcript.jsonl。</p>
+<p><code>claude -p</code> 让 Claude Code 不开聊天窗口直接运行：从文件读入提示词，一直跑到智能体停下来，并把每一次工具调用都写进 <code>transcript.jsonl</code>。</p>
+<h3 id="sec-how-grader">我的评分器</h3>
+<p>一次运行要算成功，智能体就得照规则办事：写出一个因这个 bug 而失败的测试，看着它失败，然后再修代码。</p>
+<p>我的评分器有两项检查，每一项都是一个脚本：</p>
+<p><strong>1. 结果检查：bug 修好了吗？智能体写的测试能抓住它吗？</strong></p>
+<p>它读取运行结束后的仓库，把测试套件跑两遍：</p>
+<ul>
+<li><strong>带着智能体的修复：</strong>测试套件必须通过。说明 bug 已经修好。</li>
+<li><strong>去掉修复：</strong>测试套件必须失败。说明智能体写的测试能抓住这个 bug。</li>
+</ul>
+<pre><code>npm test # with the fix: must pass
+git checkout "$BASE" -- src/ # remove the fix, keep tests
+! npm test # without the fix: must fail</code></pre>
+<p class="note box">译注：三行注释依次是“带着修复：必须通过”“去掉修复、保留测试”“不带修复：必须失败”。第二行把 <code>src/</code> 恢复成基线版本 <code>$BASE</code>，测试文件不动；第三行的 <code>!</code> 把命令的成败取反，测试失败时这一步才算成功。</p>
+<p><strong>2. 轨迹检查：智能体是不是先写了测试，并且看到它失败？</strong></p>
+<p>它读取运行记录，按顺序查找三个事件：第一次编辑测试文件、一次失败的测试运行、第一次编辑源文件。</p>
+<p><img alt="两条时间线。WITH THE RULE：测试文件 → 失败的测试运行 → 源文件 → PASS；NO RULE：源文件（红色）→ 测试文件 → 通过的测试运行 → FAIL（英文原图）" height="374" src="img/11-trajectory.jpg" width="800"/></p>
+<p class="cap">原文配图：Sonnet 5.5 运行记录里的工具调用顺序。</p>
+<div class="box"><h4>图中文字（译）</h4><ul>
+<li><strong>有规则</strong>：第一次编辑测试文件 → 一次失败的测试运行 → 第一次编辑源文件 → ✓ 通过</li>
+<li><strong>无规则</strong>：第一次编辑源文件（标红）→ 第一次编辑测试文件 → 一次通过的测试运行 → ✗ 失败</li>
+</ul></div>
+<p>两项检查都通过，这次运行才算通过。</p>
+<p>💡 千万别让智能体看到这些检查。检查脚本和隐藏测试都放在仓库副本之外，免得智能体为了过关去改它们。</p>
+<h3 id="sec-how-score">我的分数</h3>
+<p>每个版本、每个模型，我都跑 5 次。评测分四步，第 1 到 3 步每次运行都要重复：</p>
+<ol>
+<li><strong>准备（Setup）：</strong>复制仓库，放进其中一个版本的 AGENTS.md。</li>
+<li><strong>运行（Run）：</strong>把 bug 报告发给 Claude Code，保存运行记录。</li>
+<li><strong>评分（Grade）：</strong>跑结果检查和轨迹检查。</li>
+<li><strong>计分（Score）：</strong>最后一次运行结束后，统计每个版本的通过次数。</li>
+</ol>
+<p>整个评测只有六行：</p>
+<p><img alt="左边是六行伪代码 my-eval，右边用虚线连到四个步骤框：5 RUNS PER VERSION、1 SETUP、2 RUN、3 GRADE、4 SCORE，并标出对应的脚本文件（英文原图）" height="504" src="img/12-my-eval.jpg" width="800"/></p>
+<p class="cap">原文配图：六行评测，以及每一行对应的脚本。</p>
+<div class="box"><h4>图中文字（译）</h4><ul>
+<li>第 1–2 行：对每个版本（完整规则、简短规则、无规则）重复 5 次 → <strong>每个版本跑 5 次</strong>（<code>matrix.sh</code>）</li>
+<li>第 3 行：复制仓库，放入 AGENTS.md → <strong>1 准备</strong>（<code>run.sh</code>）</li>
+<li>第 4 行：<code>claude -p &lt; bug-report.txt</code> → <strong>2 运行</strong>（<code>run.sh</code>，产出 <code>transcript.jsonl</code>）</li>
+<li>第 5 行：结果检查 + 轨迹检查 → <strong>3 评分</strong>（<code>grade.sh</code>、<code>order.py</code>，产出 <code>grade.json</code>）</li>
+<li>第 6 行：打印分数表 → <strong>4 计分</strong>（<code>report.py</code>）；示例为 Sonnet 5.5：完整规则 5/5，简短规则 5/5，无规则 0/5。</li>
+</ul></div>
+<p>我在四个模型上跑了这个评测，harness 都是 Claude Code，所以唯一的变量就是模型。每个分数表示：5 次运行里，有几次智能体先写了测试，并在修复之前看到它失败。</p>
+<p><img alt="分数表：四个模型 × 三个版本（THE RULE、SHORT RULE、NO RULE）（英文原图）" height="374" src="img/13-results.jpg" width="800"/></p>
+<p class="cap">原文配图：5 次运行中，智能体先写测试、并在修复前看到它失败的次数。</p>
+<div class="box"><h4>图中文字（译）：完整规则 / 简短规则 / 无规则</h4><ul>
+<li><strong>Sonnet 5.5</strong>：5/5　5/5　0/5</li>
+<li><strong>Opus 5.5</strong>：5/5　5/5　2/5</li>
+<li><strong>DeepSeek V4.1 Flash</strong>：5/5　5/5　1/5</li>
+<li><strong>GPT 6.2</strong>：5/5　5/5　5/5</li>
+</ul></div>
+<p>这张表说明了三件事：</p>
+<ul>
+<li><strong>1. 规则有效。</strong>没有规则时，Sonnet 5.5、Opus 5.5 和 DeepSeek 在 5 次里只有 0 到 2 次先写测试；有了规则，每个模型都是 5 次全中。</li>
+<li><strong>2. 五个词就够了。</strong>“Use TDD for bug fixes.”（用 TDD 修 bug）在每个模型上都拿到 5/5，和三句话的完整规则不相上下。</li>
+<li><strong>3. GPT 6.2 用不着这条规则。</strong>文件里没有规则，它照样 5 次都先写了测试。也就是说，要是 GPT 6.2 是我的默认模型，这条 TDD 规则就是在白白浪费 token。</li>
+</ul>
+<div class="nav"><a href="4.html">← 上一章</a> · <a href="./">目录</a> · <a href="6.html">下一章 →</a></div>
+</div></body>
+</html>

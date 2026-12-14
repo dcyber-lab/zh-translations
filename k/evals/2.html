@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>什么是评测 — 评测工程入门：给 AI 智能体的指令写测试</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">评测工程入门：给 AI 智能体的指令写测试　2/8</p>
+<div class="nav"><a href="1.html">← 上一章</a> · <a href="./">目录</a> · <a href="3.html">下一章 →</a></div>
+<h2>什么是评测</h2>
+<p>评测，就是给指令写的测试。它让智能体把同一个任务做好几遍，数一数其中有几次遵守了你的规则。</p>
+<p>评测工程则是围绕这种测试的一整套做法：写评测，把它们放进代码仓库，每次改了指令或换了模型就跑一遍。</p>
+<p>拿评测和单元测试比一比：</p>
+<ul>
+<li><strong>单元测试：</strong>一个输入，一条断言，跑一次，结果是通过或失败。</li>
+<li><strong>评测：</strong>一个提示词，一条断言，跑 3 到 5 次，结果是一个通过率（pass rate）。</li>
+</ul>
+<p><img alt="两列对比表。UNIT TEST：One input、One assertion、One run、Pass or fail；EVAL：One prompt、One assertion、3 to 5 runs、A pass rate（英文原图）" height="360" src="img/02-unit-vs-eval.jpg" width="800"/></p>
+<p class="cap">原文配图：单元测试（一个输入、一条断言、跑一次、通过或失败）vs 评测（一个提示词、一条断言、跑 3 到 5 次、通过率）。</p>
+<p>单元测试检查的是确定性的代码：同样的输入，永远得到同样的输出。</p>
+<p>评测检查的是不确定的行为：智能体怎样遵循你的 AGENTS.md、你的指令和提示词。智能体每次都自己决定怎么走，所以同一个提示词，这一次通过，下一次可能就失败了。正因如此，要评测一种行为，跑一次远远不够。</p>
+<p>每个评测都只回答一个问题：这条规则，到底有没有改变智能体的做法？</p>
+<div class="pq">每个评测都只回答一个问题：这条规则，到底有没有改变智能体的做法？</div>
+<div class="nav"><a href="1.html">← 上一章</a> · <a href="./">目录</a> · <a href="3.html">下一章 →</a></div>
+</div></body>
+</html>
