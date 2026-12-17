@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1. 放开野心，把整个项目一次交出去 — 我是怎么用 Claude Code 开发应用的</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">我是怎么用 Claude Code 开发应用的　2/12</p>
+<div class="nav"><a href="1.html">← 上一章</a> · <a href="./">目录</a> · <a href="3.html">下一章 →</a></div>
+<h2>1. 放开野心，把整个项目一次交出去</h2>
+<p>大多数人让 Claude 做的，只是它实际能力的一小部分。</p>
+<p>我<a href="https://x.com/addyosmani/status/2128026328871952420">以前写过</a>，用智能体（agent）要更有野心一点。模型还弱的时候，我们摸索出了把工作拆成小块的办法，这个习惯就一直留了下来。Shred The Halls 有四个滑手、三种模式、三公里长的雪道。但我不会为此来回沟通 50 次，而是一开始就写这样一段话：</p>
+<pre><code>做一个 3D 圣诞滑雪板游戏，让我能扮成 Clawd 来滑。从阳光灿烂的山顶出发，终点是北极光下的一个村庄。刻滑要有速度感，大跳台要跳得够爽。它必须能在我的手机上运行。你自己先玩一遍，再给我剪一支预告片。
+
+记住：我对细节和质量的要求高得离谱。音效和音乐也必须一流。</code></pre>
+<p>提示词原文为英文（就是上面截图里那段），译者译成了中文；下文提示词同理，斜杠命令、文件名保持原样。</p>
+<p>注意，这里一个字都没提框架或物理引擎。</p>
+<p>这段提示词只描述了玩起来的感觉，而一种感觉，是由许多细小的决定堆出来的。从最大的跳台飞出去时，游戏会慢到大约一半速度，镜头拉远，音乐变得发闷。只要把你看重什么告诉 Claude，这类决定它就能自己做。同样的技巧，也能用在一个有十年历史的代码库上：</p>
+<pre><code>在便宜的安卓手机上，结账流程感觉很慢。查清原因，在不改动支付 API 的前提下，把它压到两秒以内。把优化前后的录屏发给我。</code></pre>
+<p>我喜欢在提示词里要一段录屏，因为要录屏，Claude 就不得不亲自去用这个应用。</p>
+<p>比如 Shred The Halls 的预告片，用的就是游戏本身的物理引擎和渲染器。所以想拍到飞越火车的镜头，就真得飞越那列火车。</p>
+<p>我还建议你，要求提得比你以为能做到的再多一点。做 Shred The Halls 时，我告诉 Claude：等它做完了，我要它再把游戏改好 5 到 10 倍。找一个你觉得已经不错、但还能更好的东西试试：</p>
+<pre><code>这个页面已经很快了，但我觉得还有一个 10 倍的提速被我们漏掉了。去把它找出来。别改动应用的核心功能，把优化前后的耗时给我看。</code></pre>
+<p>那第一段话还写不出来？那就让 Claude 就这件事采访你，再让它把你的回答整理成文。你答不上来的那些问题，正是在它动手之前值得先想清楚的。</p>
+<div class="box"><p><strong>注：</strong>真正好玩的游戏需要用心设计——角色、世界、关卡，尤其是你希望它值得玩不止一遍的时候。这里讲的方法和这些并不冲突，只看你愿意在前期投入多少时间来把结果做得更好。</p></div>
+<div class="nav"><a href="1.html">← 上一章</a> · <a href="./">目录</a> · <a href="3.html">下一章 →</a></div>
+</div></body>
+</html>

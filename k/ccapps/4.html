@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3. 把应用做成 Claude 能用的样子 — 我是怎么用 Claude Code 开发应用的</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">我是怎么用 Claude Code 开发应用的　4/12</p>
+<div class="nav"><a href="3.html">← 上一章</a> · <a href="./">目录</a> · <a href="5.html">下一章 →</a></div>
+<h2>3. 把应用做成 Claude 能用的样子</h2>
+<p>如果这篇文章你只记住一条，就记这一条。Shred The Halls 有带种子的随机数（seeded randomness）、一个可以单步推进的时钟，还有一个从对手滑手那里照搬过来的自动驾驶（autopilot）。于是，Claude 可以把任何一个滑手放到山上任何一个位置，并在任何一帧暂停。</p>
+<div class="pq">如果这篇文章你只记住一条，就记这一条：把应用做成 Claude 能用的样子。</div>
+<p><img alt="三张游戏截图卡片：飞越一列圣诞火车、在蓝色冰洞里擦杆、在极光下与圣诞老人的雪橇一起腾空，每张下面写着从哪个滑手、哪个位置出发（英文原图）" height="276" src="img/jump-points.jpg" width="800"/></p>
+<p class="cap">原文配图：可以直接跳过去的三个位置——可可快车飞越（Holly 从 1,070 米处出发）、水晶洞穴（Clawd 从 1,925 米处出发）、圣诞老人之跃（Clawd 从 2,530 米处出发）。</p>
+<p>它还能在完全不渲染画面的情况下玩游戏，于是 10 秒钟就跑完了 36 趟，相当于大约一小时的滑雪量。这样它就能把滑手和模式的每一种组合都测一遍，而且用了三种不同的玩法：</p>
+<p><img alt="表格截图：Claude 用三种玩法试玩的结果，列出赢下的比赛、逃过的雪崩和自由式最高分（英文原图）" height="321" src="img/playtest-table.jpg" width="800"/></p>
+<p class="cap">原文配图：Claude 三种玩法的试玩结果。</p>
+<div class="box"><h4>图中表格（译）</h4><ul>
+<li><strong>全程自动驾驶</strong>：赢下比赛 4/4，逃过雪崩 4/4，自由式最高分 621,510</li>
+<li><strong>只按住“上”方向键</strong>：赢下比赛 2/4，逃过雪崩 4/4，自由式最高分 14,597</li>
+<li><strong>什么都不碰</strong>：赢下比赛 0/4，逃过雪崩 0/4，自由式最高分 17,585</li>
+</ul></div>
+<p>你的应用可能需要一个预置了数据的数据库、一个测试用户，以及一种能直达每个冷门状态的链接。在开发下一个功能之前，先让 Claude 把这些搭好，以后的每个会话都能受益。在桌面端，Claude 可以在浏览器面板（Browser pane）里验证自己的改动；在终端里，试试 /verify。</p>
+<p>要把“怎么启动你的应用”固定下来，就创建一个叫 verify 的技能（skill），放进 .claude/skills/ 目录。对这个游戏来说，里面写的就是：怎么启动它、选一个滑手、直接跳到“圣诞老人之跃”。Claude 知道，提交改动之前要先用 verify 技能过一遍。</p>
+<p>一旦 Claude 能衡量某件事，你就可以给它定一个<a href="https://code.claude.com/docs/en/goal">目标</a>：</p>
+<pre><code>/goal 任何滑手都不能只靠按住“上”方向键赢下比赛，同时自动驾驶依然要能用全部四个滑手赢。不准改滑板操控，也不准改测试。每轮打印排名。或者 25 轮后停止。</code></pre>
+<p>设了目标之后，每一轮结束时都会有第二个模型来检查，目标没达成，就把 Claude 打回去接着干。这个模型只能看到对话内容，所以一定要让 Claude 把证据打印出来。你还得规定哪些东西不许改，因为最省事的漏洞，就是把比赛改成谁都赢不了。</p>
+<p>也别让 Claude 碰测试。如果一项改动能修改评判它的那个检查，这个检查就已经坏了。</p>
+<div class="pq">如果一项改动能修改评判它的那个检查，这个检查就已经坏了。</div>
+<p><img alt="流程图：给 Claude 一个入口 → 把每种组合都玩一遍 → 看谁赢了比赛，再由“设一个 /goal，改游戏，再玩一遍”绕回第二步（英文原图）" height="406" src="img/playtest-loop.jpg" width="800"/></p>
+<p class="cap">原文配图：Claude 的 36 趟试玩，以及由此得出的目标。</p>
+<div class="box"><h4>图中文字（译）</h4><ul>
+<li><strong>标题</strong>：游戏让 Claude 能玩，Claude 才能测试它</li>
+<li><strong>1. 给 Claude 一个入口</strong>：带种子的随机数、一个能单步推进的时钟、一个自动驾驶。</li>
+<li><strong>2. 把每种组合都玩一遍</strong>：3 种模式，每种 3 种玩法；滑手 1～4；大约 10 秒跑完 36 趟。</li>
+<li><strong>3. 看谁赢了比赛</strong>：自动驾驶 4/4；只按“上”方向键 2/4；什么键都不按 0/4——“一个键就能赢比赛”。</li>
+<li><strong>回路</strong>：设一个 /goal，改游戏，再玩一遍。</li>
+</ul></div>
+<div class="nav"><a href="3.html">← 上一章</a> · <a href="./">目录</a> · <a href="5.html">下一章 →</a></div>
+</div></body>
+</html>

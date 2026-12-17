@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6. 用 TLA+ 检查你的状态机 — 我是怎么用 Claude Code 开发应用的</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">我是怎么用 Claude Code 开发应用的　7/12</p>
+<div class="nav"><a href="6.html">← 上一章</a> · <a href="./">目录</a> · <a href="8.html">下一章 →</a></div>
+<h2>6. 用 TLA+ 检查你的状态机</h2>
+<p>有些 bug，只在某种从没人试过的事件顺序下才会出现。</p>
+<p>用 TLA+，你定义好系统有哪些状态，模型检查器（model checker）就会把所有可能的顺序都探索一遍。我们很多人没时间学 TLA+，但现在可以让 Claude 替你写。</p>
+<p>Claude Code 的创造者 Boris Cherny，<a href="https://x.com/bcherny/status/2102543349102338309">用证明语言 Lean 给 Claude Agent SDK 做过类似的事</a>：几条简短的提示词，换来了 16 个修 bug 的 PR。</p>
+<p>为了这篇文章，Claude 用 TLA+ 检查了 Shred The Halls。它发现“滑完一趟”和“保存成绩”之间有个空档，于是写了一个 18 行的模型，里面有一条规则：滑完的一趟永远要算数。检查器只用四步，就打破了这条规则。</p>
+<p><img alt="终端截图：Claude 写出 TLA+ 模型，TLC 报告不变式 FinishedRunsCount 被违反，随后在游戏里复现“得分 496,682、保存的最高分 0”，修复后模型检查通过（英文原图）" height="713" src="img/tla-terminal.jpg" width="800"/></p>
+<p class="cap">原文配图：Claude 在终端里用 TLA+ 建模、找到反例，再到真实游戏里复现并修好。</p>
+<div class="box"><h4>图中文字（译）</h4><ul>
+<li><strong>提示词</strong>：“用 TLA+ 给游戏的界面和存档建模，把你发现的问题复现出来。”</li>
+<li><strong>检查结果</strong>：错误：不变式 FinishedRunsCount 被违反。</li>
+<li><strong>复现</strong>：node play.mjs --pause-at-finish → 得分 496,682，保存的最高分 0。</li>
+<li><strong>四步扔掉一个新的最高分</strong>：① DropIn 开始一趟；② Finish 冲过终点，3 秒庆祝开始；③ Pause 计时器停下，成绩还没保存；④ Restart 这一趟被重置，成绩没了。</li>
+<li><strong>Claude</strong>：“在浏览器里能复现：得分 496,682，保存的最高分是 0。我会让 pause() 在你滑完之后直接跳到结算界面。”修复后重新检查：模型检查完成，未发现错误。“改完之后，滑完的一趟永远算数。”</li>
+</ul></div>
+<p>玩家冲过终点后，会先有三秒钟的庆祝，然后才保存成绩。如果你在这三秒里暂停，再点“重新开始”，成绩就会被删掉。Claude 在浏览器里复现了这个问题：它拿了 496,682 分赢下比赛，个人最佳却是零。</p>
+<p><img alt="时间线示意图：上方是预想的“终点线 → 三秒庆祝 → 保存 → 496,682 分”，下方是 Claude 发现的“庆祝中暂停并重新开始，保存永远不会执行，最高分为 0”（英文原图）" height="360" src="img/lost-score.jpg" width="800"/></p>
+<p class="cap">原文配图：TLA+ 找到的丢分问题，在浏览器里复现了出来。</p>
+<div class="box"><h4>图中文字（译）</h4><ul>
+<li><strong>标题</strong>：庆祝期间重新开始，成绩就永远存不上</li>
+<li><strong>我们预想的</strong>：起点 → 终点线 → 三秒庆祝 → 保存 → 496,682 分</li>
+<li><strong>Claude 发现的</strong>：终点线 → 暂停、重新开始 → 保存“永远不会执行” → 最高分：0；在保存之前，新的一趟就已经开始了。</li>
+</ul></div>
+<p>修复只需要一行代码。这个 bug 在 36 趟测试里一次都没出现过，因为自动驾驶永远不会不耐烦。如果你在写自动保存、重试或同步之类的功能：</p>
+<div class="pq">这个 bug 在 36 趟测试里一次都没出现过，因为自动驾驶永远不会不耐烦。</div>
+<pre><code>用 TLA+ 给同步逻辑建模。用大白话写出各条不变式。每个反例都先在真实实现里复现出来，然后再修。</code></pre>
+<p>TLA+ 用来查顺序问题；Lean 则用来证明对所有输入都成立的性质（比如连击倍数永远不超过 10，或者退款永远不超过扣款）。不管用哪个，你测试的都是代码的一个模型，而模型本身也可能有错。所以要读一读那些规则，并且坚持要它复现。</p>
+<p>如果你不想碰 TLA+，基于属性的测试（property test）也是让智能体保持诚实的好办法。写下一条你认为不可能被打破的陈述（“滑完的一趟永远要算数”），再用 fast-check 或 Hypothesis 这样的库生成成千上万个输入，想方设法证明它不成立，暂停和重新开始也算在内。</p>
+<div class="nav"><a href="6.html">← 上一章</a> · <a href="./">目录</a> · <a href="8.html">下一章 →</a></div>
+</div></body>
+</html>

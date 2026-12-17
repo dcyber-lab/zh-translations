@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7. 合上笔记本 — 我是怎么用 Claude Code 开发应用的</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">我是怎么用 Claude Code 开发应用的　8/12</p>
+<div class="nav"><a href="7.html">← 上一章</a> · <a href="./">目录</a> · <a href="9.html">下一章 →</a></div>
+<h2>7. 合上笔记本</h2>
+<p>Shred The Halls 的预告片有 17 个镜头、1,400 帧，一帧一帧画出来。这个过程用不着有人在旁边盯着。这篇文章里所有的试玩，都是在云端跑的。</p>
+<p><a href="https://claude.dev/blog/claude-code-in-the-cloud/">云端会话</a>的好处是，合上笔记本它们照样在跑，你在哪儿都能回复。我很喜欢出了门还能用手机接着做游戏。还在边看成果边调整想法的时候，就继续亲自参与；等你清楚“做完”是什么样了，就可以把它交出去。</p>
+<p><img alt="Claude Code 桌面版截图：会话的“⋯”菜单展开到“更多 → 在云端继续”，右侧是极光和烟花下的雪村赛道（英文原图）" height="522" src="img/continue-in-cloud.jpg" width="800"/></p>
+<p class="cap">原文配图：在桌面端会话的“⋯”菜单里选“在云端继续”（Continue in cloud）。</p>
+<div class="box"><h4>图中文字（译）</h4><ul>
+<li><strong>菜单</strong>：更多 → 在云端继续 / 为本会话保持唤醒</li>
+<li><strong>Claude</strong>：“新的边刃抓地已经提交并推送，理由写在 NOTES.md 里。剩下的是用新的物理效果重新渲染预告片：17 个镜头，1,400 帧。这一步不需要你的机器。”</li>
+</ul></div>
+<p>只要电脑保持唤醒，你也可以把本地开发放着不管，人先走开。</p>
+<p><img alt="表格截图：把工作交给云端、用手机启动本地工作、让本地工作持续运行，三件事分别在终端和桌面端怎么做（英文原图）" height="460" src="img/cloud-local-table.jpg" width="800"/></p>
+<p class="cap">原文配图：三件事分别在终端和桌面端怎么做。</p>
+<div class="box"><h4>图中表格（译）</h4><ul>
+<li><strong>把工作交给云端</strong>：终端——先推送，再运行 <code>claude --cloud "render the trailer"</code>；桌面端——在会话的 ⋯ 菜单里选“在云端继续”。</li>
+<li><strong>用手机启动本地工作</strong>：终端——<code>claude remote-control --spawn worktree</code>；桌面端——打开“让你的手机和 claude.ai 在这里启动会话”。这个开关在“设置 → Code”里；Team 和 Enterprise 版需要组织开通 Projects，并由所有者先打开远程控制（Remote Control）。</li>
+<li><strong>让本地工作持续运行（不合盖）</strong>：终端——在 macOS 上给命令加上前缀 <code>caffeinate -i</code>；桌面端——不用设置，“Claude 工作时保持电脑唤醒”默认就是开的。</li>
+</ul></div>
+<p><img alt="Claude 桌面版“设置 → Code”页面截图：远程启动会话、云端会话权限，以及几项保持电脑唤醒的开关（英文原图）" height="636" src="img/keep-awake-settings.jpg" width="800"/></p>
+<p class="cap">原文配图：桌面端“设置 → Code”里的相关开关。</p>
+<div class="box"><h4>图中文字（译）</h4><ul>
+<li><strong>让你的手机和 claude.ai 在这里启动会话（开）</strong>：Claude 开着时，你从手机或 claude.ai 发起的会话会在这台电脑上运行，可以按你的审批设置读写下列文件夹里的文件、运行命令。</li>
+<li><strong>无文件夹会话（关）</strong>、<strong>允许云端会话在这里以自动模式运行命令（关）</strong>。</li>
+<li><strong>睡眠</strong>：Claude 工作时保持电脑唤醒（仅限本地，开；合上盖子仍会休眠）；用电池时也保持唤醒（开）；为远程控制保持电脑唤醒（开；电脑睡着时就连不上）。</li>
+</ul></div>
+<p>机器连上之后，一个项目就能同时用上两种环境。比如某个任务需要你的 VPN，或者需要模拟器来验证触控输入，你就可以要求把它的线程放到你自己的机器上跑。</p>
+<p>走开之前，记得保护好主分支，并设置好自动模式（auto mode）。云端项目的线程不会应用你仓库里的 hook 和权限规则，所以要把必需的检查放进 CI，并尽量少共享密钥。具体怎么配，可以从 <a href="https://code.claude.com/docs/en/best-practices">Claude Code 最佳实践</a>入手。</p>
+<p>本地会话还可以更进一步：给所有覆水难收的操作加上<a href="https://code.claude.com/docs/en/permissions">拒绝规则</a>（deny rule），比如丢弃未提交的改动。Claude Code 会先检查这些规则，根本轮不到自动模式来判断。</p>
+<div class="nav"><a href="7.html">← 上一章</a> · <a href="./">目录</a> · <a href="9.html">下一章 →</a></div>
+</div></body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5. 让子智能体互相挑刺 — 我是怎么用 Claude Code 开发应用的</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">我是怎么用 Claude Code 开发应用的　6/12</p>
+<div class="nav"><a href="5.html">← 上一章</a> · <a href="./">目录</a> · <a href="7.html">下一章 →</a></div>
+<h2>5. 让子智能体互相挑刺</h2>
+<p>我不需要一张智能体组织架构图。怎么分工，Claude 自己就能处理，很多时候一个智能体就足以把活干完。这篇文章里的整场试玩，就是在一个没有任何子智能体的会话里跑完的。如果你确实想用多个，就得想想该告诉每个子智能体多少：</p>
+<ul>
+<li><strong>如果是支线任务，就给它完整的上下文。</strong>在终端里，/subtask 会启动一个了解你整段对话的子智能体，并把结果交回来。或者，如果你想试试更陡的 U 型池，就用 /fork 把对话克隆到一个新会话里。</li>
+<li><strong>如果是审查，就几乎什么都别告诉它。</strong>一个全新的子智能体不知道你的代码凭什么应该能跑，所以把应用交给它，让它去搞坏。一个从没看过我开发对话的 Claude 发现：按 V 切换到广角镜头后，暂停菜单上显示的仍然是“追尾镜头”。<a href="https://claude.dev/blog/solving-code-review-at-anthropic/">/code-review</a> 会针对一个 diff 替你做这件事。只是别让它没完没了：我们自己有个 PR，一夜之间经历了五十多轮审查和修复，作者才把它叫停。如果审查了三轮还在不断挑出问题，就退一步，重新考虑方案本身。</li>
+<li><strong>如果是大范围排查，就只给它一小块。</strong>说一句“<a href="https://code.claude.com/docs/en/workflows">用一个工作流</a>”（Use a workflow），Claude 就会写一个脚本来调度这些智能体，这样山脚下的村庄，能和山顶得到同样多的关注。（Pro 用户需要先在 /config 里打开“动态工作流”。）</li>
+</ul>
+<pre><code>用一个工作流，对山上全部九个区域做压力测试：倒着落地、侧着撞上栏杆、在半空中暂停。把每个发现都交给一个新的智能体，让它想办法推翻。只输出能复现的发现。</code></pre>
+<p>最后那两句一定要留着，否则你一下午都得花在核实一堆看似有理的 bug 报告上。</p>
+<p><img alt="三栏示意图：支线任务把整段对话都交给子智能体；审查只给子智能体要搞坏的应用；大范围排查把九个区域分给九个智能体（英文原图）" height="368" src="img/subagent-context.jpg" width="800"/></p>
+<p class="cap">原文配图：不同的活儿，该告诉子智能体多少。</p>
+<div class="box"><h4>图中文字（译）</h4><ul>
+<li><strong>标题</strong>：每个子智能体需要知道多少，取决于它干什么活</li>
+<li><strong>支线任务：什么都告诉它</strong>——/subtask，从你当前的进度接着干。</li>
+<li><strong>审查：几乎什么都别告诉它</strong>——全新的子智能体，它不能光听你一面之词（图中只给它“要搞坏的应用”）。</li>
+<li><strong>大范围排查：每个只给一块</strong>——“用一个工作流”，九个区域各一个智能体，再由其他智能体核查每个发现。</li>
+</ul></div>
+<div class="nav"><a href="5.html">← 上一章</a> · <a href="./">目录</a> · <a href="7.html">下一章 →</a></div>
+</div></body>
+</html>

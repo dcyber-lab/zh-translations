@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>今晚就试试 — 我是怎么用 Claude Code 开发应用的</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">我是怎么用 Claude Code 开发应用的　12/12</p>
+<div class="nav"><a href="11.html">← 上一章</a> · <a href="./">目录</a> · <span>下一章 →</span></div>
+<h2>今晚就试试</h2>
+<p>要有野心！挑出那个你一直拖着没做的大任务。</p>
+<p>给它写一段话的说明，要一段演示视频，然后去睡觉。第二天早上，想想你想发的第二条消息是什么，再问问 Claude：要靠自己做到这一步，它还需要什么。</p>
+<p><img alt="Pangram 检测结果截图：Human-Written，AI 3%、AI 辅助 0%、人类 97%（英文原图）" height="277" src="img/pangram.jpg" width="800"/></p>
+<p class="cap">原文末尾附图：Pangram 检测结果为“人类撰写”——AI 3%，AI 辅助 0%，人类 97%；“Pangram 的分析表明，这段文字大部分出自人类之手”。</p>
+<p class="note box">译注：Pangram 是一款检测文本是否由 AI 生成的工具。</p>
+<div class="box"><h2>要点回顾</h2><ol>
+<li>放开野心：挑一个你觉得对 Claude 来说太大的任务，用一段话讲清你要的感觉和标准，整个交出去；再要它把结果改好 5～10 倍。</li>
+<li>要录屏、要演示：想录屏，Claude 就得亲手用一遍你的应用。</li>
+<li>复杂的东西放进 Claude 项目，只跟协调者说话，在项目指令里写清什么时候该打断你。</li>
+<li>最重要的一条：把应用做成 Claude 能用的样子——带种子的随机数、可单步推进的时钟、自动驾驶、直达任意状态的链接，再写一个 verify 技能。</li>
+<li>能衡量了就设 /goal，同时写明哪些不许改；别让 Claude 碰评判它的测试。</li>
+<li>品味问题做成 artifact，试五秒胜过读计划书；但最后还是得你亲自玩。</li>
+<li>子智能体：支线给全部上下文，审查几乎什么都不给，大排查各给一块，并且只要能复现的发现；审查三轮还没完，就该重新想方案。</li>
+<li>自动保存、重试、同步这类涉及事件顺序的逻辑，让 Claude 写 TLA+ 模型去查，每个反例都要先复现再修；或者用基于属性的测试。</li>
+<li>长任务交给云端，走开前保护主分支、开自动模式、给不可挽回的操作加拒绝规则。</li>
+<li>本地会话用 claude agents 当收件箱管，每个 worktree 独立端口和数据库；有风险的改动仍然要人看。</li>
+<li>放心让它压缩上下文，但把“为什么”写进 CLAUDE.md 和 NOTES.md。</li>
+<li>重复两次的事就自动化：mod、lint 规则、定时任务；每次插手都问一句“Claude 缺了什么”，然后补上。</li>
+</ol></div>
+<div class="nav"><a href="11.html">← 上一章</a> · <a href="./">目录</a> · <span>下一章 →</span></div>
+<p class="meta">全文完。<a href="../../articles/addyosmani-claude-code-build-apps/">网页版</a> · <a href="https://x.com/addyosmani/status/2132737146096353512">英文原文</a> · <a href="../">全部 Kindle 版</a></p>
+</div></body>
+</html>

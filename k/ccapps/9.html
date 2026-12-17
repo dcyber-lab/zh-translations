@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8. 把本地会话当收件箱来处理 — 我是怎么用 Claude Code 开发应用的</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">我是怎么用 Claude Code 开发应用的　9/12</p>
+<div class="nav"><a href="8.html">← 上一章</a> · <a href="./">目录</a> · <a href="10.html">下一章 →</a></div>
+<h2>8. 把本地会话当收件箱来处理</h2>
+<p>有时候，在本地跑才是最好的。在我那个没有 GPU 的云端会话里，Shred The Halls 渲染一帧要一到三秒。截个图够用了，可看不出雪崩跑得顺不顺。</p>
+<p>在终端里，运行 <a href="https://code.claude.com/docs/en/agent-view">claude agents</a> 就能看到所有后台会话的列表。你也可以直接输入一个任务来新开一个会话，它会先进入一个全新的 worktree，再开始改动。</p>
+<p><img alt="终端截图：claude agents 列出各个后台会话，按“待审查、需要输入、进行中、已完成”分组（英文原图）" height="469" src="img/agent-view.jpg" width="800"/></p>
+<p class="cap">原文配图：在终端运行 claude agents 看到的会话列表。</p>
+<div class="box"><h4>图中文字（译）</h4><ul>
+<li><strong>待审查</strong>：aurora（极光）——已开 PR，附前后对比帧（#14）。</li>
+<li><strong>需要输入</strong>：ghost rider（幽灵滑手）——“请回答：最快用时，还是最高分？（用时 · 分数）”</li>
+<li><strong>进行中</strong>：avalanche stutter（雪崩卡顿）——在 GPU 上分析雪花粒子的性能；ios touch（iOS 触控）——在模拟器里测试刻滑和抓板；rival pace（对手速度）——和一个只按住“上”键的玩家比赛。</li>
+<li><strong>已完成</strong>：pause menu（暂停菜单）——复现了 2 个 bug，已补上会失败的测试。</li>
+</ul></div>
+<p>在<a href="https://code.claude.com/docs/en/desktop">桌面应用</a>里，Claude 能读取你其他的本地桌面会话，还能给它们发消息。所以你可以问其中一个：“我的哪些会话需要我处理？幽灵滑手和对手速度这两处改动会不会冲突？”然后按住 Option 点击某个会话（Windows 和 Linux 上是 Alt），就能在分屏视图里打开它。</p>
+<p><img alt="Claude 桌面版分屏截图：左边是 Aurora 会话回答“哪些会话需要我”，右边是 iOS touch 会话在等用户选择转向方案（英文原图）" height="454" src="img/desktop-sessions.jpg" width="800"/></p>
+<p class="cap">原文配图：在一个会话里问“哪些会话需要我”，右侧分屏打开了 iOS 触控会话。</p>
+<div class="box"><h4>图中文字（译）</h4><ul>
+<li><strong>左（Aurora 会话）</strong>：用户：“从山顶看，极光太暗了。调亮，但要保留星星。”Claude：“从山顶看，极光亮了一倍，还能透过它看到星星。”用户：“我的哪些会话需要我？幽灵滑手和对手速度的改动会不会冲突？”Claude：“只有 iOS touch。它在问手机上转向该从哪儿起算：拇指落下的位置，还是左侧一个固定的触控区。另外，没错，Ghost rider 和 Rival pace 会冲突，它们都改了 src/sim.js 第 22 行，也就是游戏计算滑手速度的地方。Ghost rider 已经做完了，先合并它，我会让 Rival pace 去 rebase。”</li>
+<li><strong>右（iOS touch 会话）</strong>：用户：“我在 iPhone 上用拇指滑的时候，方向会漂。查清原因，修好它。”Claude：“漂移是因为拿你的拇指和屏幕上一个固定点做比较。”需要你的输入——转向该从哪儿起算？A. 拇指落下的位置（推荐）：不会漂，左右手都能用；B. 左侧固定触控区：位置始终不变，但会挡住一些雪景。</li>
+</ul></div>
+<p>还有一些做法，能让本地体验更好：</p>
+<ul>
+<li>把开发用的 .env 文件写进 <a href="https://code.claude.com/docs/en/worktrees">.worktreeinclude</a>，这样新 worktree 一创建就带着它。</li>
+<li>让 Claude 给每个 worktree 分配独立的端口和数据库，免得一个会话兴冲冲地跑到另一个会话的环境里去验证雪崩。</li>
+<li>如果你想让新 worktree 基于你还没推送的提交，而不是远端的默认分支，就把 worktree.baseRef 设成 "head"。</li>
+<li>如果是在你信得过的仓库里，可以运行 <a href="https://code.claude.com/docs/en/ship-command">/ship</a> 来给一个前台终端会话收尾。Claude 会创建 PR、审查它，一路解决 CI 失败和评审意见，直到可以交给你合并。</li>
+</ul>
+<p>凡是有风险的东西，以及会被其他代码照着学的模式，我仍然希望有人读一读，或者（借助 Claude 给出的证据）核实一下。</p>
+<p><img alt="示意图：菜单错别字、新的刻滑手感、新的存档格式三种改动，都经过 Claude 的测试、/verify 和 /code-review，合并前分别是无人查看、你亲自滑一遍、你亲自读代码（英文原图）" height="368" src="img/risk-review.jpg" width="800"/></p>
+<p class="cap">原文配图：举个例子，改动合并之前，谁来看什么。</p>
+<div class="box"><h4>图中文字（译）</h4><ul>
+<li><strong>标题</strong>：改动风险越大，越需要人来看</li>
+<li><strong>菜单里的错别字</strong>（容易撤销）→ Claude 全都检查（测试、/verify 和 /code-review）→ 不用人看，全绿就合并。</li>
+<li><strong>新的刻滑手感</strong>（改变游戏的感觉）→ 同上 → 你亲自滑一遍：还觉得快吗？</li>
+<li><strong>新的存档格式</strong>（可能清空所有人的滑板）→ 同上 → 你亲自读代码：旧存档还能加载吗？</li>
+</ul></div>
+<div class="nav"><a href="8.html">← 上一章</a> · <a href="./">目录</a> · <a href="10.html">下一章 →</a></div>
+</div></body>
+</html>

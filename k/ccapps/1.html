@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>开篇 — 我是怎么用 Claude Code 开发应用的</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">我是怎么用 Claude Code 开发应用的　1/12</p>
+<div class="nav"><span>← 上一章</span> · <a href="./">目录</a> · <a href="2.html">下一章 →</a></div>
+<h2>开篇</h2>
+<p id="intro"><strong>太长不看版：</strong>要有野心。挑一个你觉得对 Claude 来说太大的任务，整个交给它。然后给 Claude 一个验证自己工作的办法，比如让它把应用跑起来，亲手试一试。Claude 卡住的时候，问问它缺了什么，把缺的补上，这样下次不用你，它也能走得更远。</p>
+<p>我刚用 Claude Code 做了一款圣诞滑雪板游戏，叫 Shred The Halls。想借这个机会，带大家看看我用 Claude 开发应用的一种方式，希望其中有些建议对你有用。</p>
+<p><img alt="Claude Code 桌面版截图：左侧是做圣诞滑雪游戏的提示词和 Claude 的进度汇报，右侧浏览器面板里，戴圣诞帽的 Clawd 正穿过一个花环（英文原图）" height="522" src="img/build-prompt.jpg" width="800"/></p>
+<p class="cap">原文配图：一段提示词，Claude 就把游戏做了出来。左边是对话，右边是在本地跑起来的游戏。</p>
+<div class="box"><h4>图中文字（译）</h4><ul>
+<li><strong>提示词</strong>：即下文第 1 节开头那段。</li>
+<li><strong>Claude 的汇报</strong>：“我先从雪山和刻滑的手感做起。”→“雪的感觉对了。下一步：四个滑手、三种模式，再加上可以比赛的对手。”→“我把三公里全程滑了一遍，没有卡住，所以开始做预告片。”→“正在渲染 17 个镜头的预告片。”</li>
+<li><strong>最后一句</strong>：“Shred The Halls 已经可以在 localhost:5173 上玩了。加速圈变成金色时，在空中按住 Shift，就能变身 Clawd 直升机（Clawdcopter）。”</li>
+</ul></div>
+<p>游戏里，你扮成 Claude Code 的吉祥物 Clawd，从阳光灿烂的山顶一路滑下：飞越一列行驶中的火车，在冰洞里擦杆滑行，最后落进极光下的小村庄。这一切，都在一个浏览器标签页里完成。</p>
+<p><img alt="Shred The Halls 预告片的片尾画面：极光、烟花和圣诞树下的雪村，左侧是游戏标题“SHRED THE HALLS，在浏览器里就能玩”" height="340" src="img/trailer-poster.jpg" width="800"/></p>
+<p class="cap">原文视频（网页版可播放）：Shred The Halls 预告片（约 47 秒），由 Claude 用游戏本身的物理引擎和渲染器拍摄剪辑。片中字幕依次为：这个圣诞节 / 或者加入滑雪队 / 刻滑深雪 / 飞越火车 / 甩开雪崩 / 擦过冰洞 / 赶回家过圣诞 / Shred The Halls——在浏览器里就能玩。</p>
+<p class="note box">译注：Shred The Halls 套用了圣诞颂歌 <em>Deck the Halls</em>（“装饰大厅”）的名字，shred 是滑雪、滑板圈的俚语，意思是“猛滑、滑得很凶”。Clawd 是 Claude Code 那个像素风橙色小怪物吉祥物。</p>
+<p>对我来说，这个游戏最酷的地方在于：Claude 给了自己玩这个游戏的能力。这是我<a href="https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/">验证闭环</a>（verification loop）的一部分。</p>
+<p>为了写这篇文章，它沿着山坡滑了 36 趟，总共只花了大约 10 秒，结果发现：四个滑手里有两个，光按住“上”方向键就能赢下比赛。换作平时，得我自己发现这个问题，再发第二条消息。</p>
+<p>如果一个会话每五分钟就要你给一次提示，你只能同时开两三个；如果它一天只需要你插手几次，你就能同时开几十个。所以每当我不得不插手，我都会问自己：“Claude 缺了什么？”然后尽量在下一次把它补上。</p>
+<div class="pq">每当不得不插手，我都会问自己：“Claude 缺了什么？”然后尽量在下一次把它补上。</div>
+<p>下面是 10 条建议，覆盖终端和桌面应用、本地和云端。我会拿这个业余项目当例子，因为里面的东西我都可以公开。我们团队每个人的工作流都不太一样，挑对你有用的拿走就好。</p>
+<div class="box"><p><strong>十条建议一览</strong></p><ul><li><strong>1、整个交出去</strong>：一段话描述你要的感觉和标准，而不是来回沟通 50 次。</li><li><strong>2、用项目当协调者</strong>：只跟一个 Claude 说话，由它把活分给各个线程。</li><li><strong>3、让 Claude 能用你的应用</strong>：种子、时钟、自动驾驶、直达链接，再给它一个 /goal。</li><li><strong>4、用 artifact 拍板</strong>：品味问题做成可交互页面，试五秒比看计划书管用。</li><li><strong>5、子智能体互相挑刺</strong>：支线给全部上下文，审查几乎不给，大排查各给一块。</li><li><strong>6、TLA+ 查状态机</strong>：让模型检查器穷举事件顺序，找出没人试过的 bug。</li><li><strong>7、合上笔记本</strong>：长任务交给云端，出门在外用手机接着管。</li><li><strong>8、本地会话当收件箱</strong>：一个列表看全部会话，各占一个 worktree。</li><li><strong>9、放心压缩</strong>：把“为什么”写进 CLAUDE.md 和 NOTES.md。</li><li><strong>10、让 Claude 搭环境</strong>：mod、lint 规则、定时任务：重复的事都自动化。</li></ul><p class="cap">译者配图：把十条建议各浓缩成一句话，方便先有个全局印象。</p></div>
+<div class="nav"><span>← 上一章</span> · <a href="./">目录</a> · <a href="2.html">下一章 →</a></div>
+</div></body>
+</html>

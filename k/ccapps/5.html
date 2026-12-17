@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4. 用 artifact 来拍板 — 我是怎么用 Claude Code 开发应用的</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">我是怎么用 Claude Code 开发应用的　5/12</p>
+<div class="nav"><a href="4.html">← 上一章</a> · <a href="./">目录</a> · <a href="6.html">下一章 →</a></div>
+<h2>4. 用 artifact 来拍板</h2>
+<p>计划书告诉不了我，镜头该放在 Clawd 身后 3.4 米还是 7 米。可我上板滑个五秒钟就知道了。</p>
+<p>所以每当遇到关乎品味的问题，就让 Claude 做一个 <a href="https://claude.ai/artifact/ACwVjAUcdEe4EzqNKdE4YD">artifact</a>：一个可以交互的网页，Claude 从终端或桌面端就能把它<a href="https://code.claude.com/docs/en/artifacts">发布到一个私密链接</a>上。</p>
+<pre><code>为极光森林做一个带三种镜头的 artifact。凡是你靠猜的参数，都加个滑块；再加一个按钮，把我的选择复制成一段提示词。</code></pre>
+<p>有些 artifact 可以长期保留，让 Claude 在开发过程中自动更新；另一些则用完就扔，只为快速拍板。</p>
+<p><img alt="artifact 截图：标题“哪种镜头感觉对？”，并排三张同一场景、不同镜头距离的游戏画面，下面是距离、高度、视野三个滑块和“复制为提示词”按钮（英文原图）" height="500" src="img/camera-artifact.jpg" width="800"/></p>
+<p class="cap">原文配图：“哪种镜头感觉对？”——极光森林里的同一个瞬间，先选一种镜头，再用滑块微调。</p>
+<div class="box"><h4>图中文字（译）</h4><ul>
+<li><strong>追尾（Chase）</strong>：有速度感，也还能看清路线。</li>
+<li><strong>广角（Wide）</strong>：方便找礼物，Clawd 很小。</li>
+<li><strong>近景（Close）</strong>：感觉最快，基本只看得到帽子。</li>
+<li><strong>滑块与按钮</strong>：距离 3.4 米、高度 1.6 米、基础视野 56°；“复制为提示词”。</li>
+</ul></div>
+<p>我的同事 Felix Rieseberg <a href="https://felixrieseberg.com/made-by-mechanical-means/">重新设计他的网站</a>时，前后做了大约 25 个原型，又在喜欢的几个上各要了五个变体。整个项目用了大约 60 个线程，大部分工作他是在手机上完成的。</p>
+<p>你还是得亲自玩。Claude 能告诉你，只按一个键就能甩开雪崩。但这到底是太简单了，还是对一个圣诞节早上的五岁小孩来说刚刚好，得由你来判断。</p>
+<p>如果是全新的应用，就先让 Claude 做一个页面，能把主要界面的用户体验从头点到尾，改到你满意为止，再让 Claude 照着它把真正的应用做出来。</p>
+<div class="nav"><a href="4.html">← 上一章</a> · <a href="./">目录</a> · <a href="6.html">下一章 →</a></div>
+</div></body>
+</html>

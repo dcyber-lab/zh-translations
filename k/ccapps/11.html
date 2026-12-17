@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10. 让 Claude 帮你搭工作环境 — 我是怎么用 Claude Code 开发应用的</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">我是怎么用 Claude Code 开发应用的　11/12</p>
+<div class="nav"><a href="10.html">← 上一章</a> · <a href="./">目录</a> · <a href="12.html">下一章 →</a></div>
+<h2>10. 让 Claude 帮你搭工作环境</h2>
+<p>如果你发现自己希望 Claude Code 能多做点什么，就把它描述出来，请它做一个 <a href="https://claude.dev/blog/getting-started-with-claude-code-mods/">mod</a>。mod 在终端和桌面端都能用。</p>
+<p>比如，我让 Claude 做了“爆炸半径”（Blast Radius），它会把危险命令拦下来，让你看清它会改动什么；还有“Token 天气”（Token Weather），给我的上下文窗口做天气预报。（是的，我知道我刚说过让它自己压缩。我只是喜欢出发滑雪前先看看天气。）</p>
+<p><img alt="终端截图：三个全新的后台子智能体分头试着搞坏雪崩模式，最后报告一个能复现的发现；底部状态栏显示 Cloudy、已用 27% 上下文（英文原图）" height="502" src="img/fresh-subagents.jpg" width="800"/></p>
+<p class="cap">原文配图：底部状态栏就是“Token 天气”：Cloudy（多云），已用 27% 上下文（271.3k / 1M）。截图里，会话正让三个全新的子智能体去试着搞坏雪崩模式。</p>
+<div class="box"><h4>图中文字（译）</h4><ul>
+<li><strong>提示词</strong>：“让全新的子智能体去试着搞坏雪崩模式，只汇报能复现的问题。”</li>
+<li><strong>启动了 3 个后台智能体</strong>：雪崩在身后时暂停 / 完全不碰操作 / 一路按住一个键滑到底。“三个全新的测试员正在滑，我会汇报能复现的问题。”</li>
+<li><strong>结论</strong>：“有一个发现能复现：四个滑手只要按住“上”方向键，不转向也不加速，就都能甩开雪崩。它本来就该这么简单吗？”</li>
+</ul></div>
+<p>同一件事要做很多次，就把它自动化。同一个问题纠正过两次？那就写一条 lint 规则。有 bug 从你眼皮底下溜了过去，就问问本该由哪项检查拦住它，然后让 Claude 在修复的同时把那项检查加上。发现自己一遍遍发同一条提示词？那就用定时任务，连第一条提示词都不用你发。下面是给 Shred The Halls 安排的一支雪道巡逻队：</p>
+<pre><code>/schedule 每天晚上，用每个滑手、每种模式把 Shred The Halls 滑一遍。如果有人卡住，或者最高分没存上，就开一个 PR，附上复现步骤和修复。否则就停下。</code></pre>
+<p>Claude 不会每次都修对。如果早上醒来看到一个你不会合并的 PR，就把 Claude 缺的东西补进上面的提示词里，这样第二天晚上它就知道了。每当有新模型发布，就运行 /doctor prompt-audit，找出配置里那些可以删掉的旧指令。</p>
+<div class="nav"><a href="10.html">← 上一章</a> · <a href="./">目录</a> · <a href="12.html">下一章 →</a></div>
+</div></body>
+</html>

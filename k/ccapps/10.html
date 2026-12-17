@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9. 放心让它压缩上下文 — 我是怎么用 Claude Code 开发应用的</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">我是怎么用 Claude Code 开发应用的　10/12</p>
+<div class="nav"><a href="9.html">← 上一章</a> · <a href="./">目录</a> · <a href="11.html">下一章 →</a></div>
+<h2>9. 放心让它压缩上下文</h2>
+<p>对话变长之后，Claude 会用一份摘要替换掉原来的对话，然后接着干。在目前这批 100 万 token 的模型上，默认<a href="https://code.claude.com/docs/en/model-config#compaction-near-400k-on-a-1m-model">在 40 万 token 左右</a>触发，我建议别去动它。</p>
+<p>摘要的问题在于会丢掉一些细节，不过大多数时候问题不大。所以要问问自己：一个新会话，能不能只靠磁盘上的东西接着干下去？这一点我是无意中测试过的。给 Shred The Halls 做试玩的那个会话，手上有全部游戏文件，却完全没有我们之前的对话，结果几分钟之内就滑起来了。</p>
+<p>它找不回来的是“为什么”。游戏的存档用的名字是 clawdmus，而谁也没记下原因。可要是你顺手把它改成和游戏名一致，所有玩家解锁的滑板就全没了。根目录下的 CLAUDE.md 每次压缩后都会重新加载，所以我会在里面留个备注：</p>
+<pre><code>做长任务时，维护一份 NOTES.md，写清目标、我们做了什么决定以及原因、哪些办法没奏效、下一步做什么。每次压缩上下文之后，去读一遍。
+不要重命名 clawdmus 这个存档键名。现有存档都依赖它。</code></pre>
+<p class="note box">译注：clawdmus 是 Clawd 和 Christmas（圣诞节）拼成的词，大概是开发早期给游戏起的代号。</p>
+<p>这些备注在你转到云端时也用得上，周一回来上班时也一样。如果想从一开始就少弄乱，旁枝末节的问题就用 /btw 来问；走了弯路，就用 /rewind 撤销，而不是跟它争个没完。你也可以告诉 Claude 你下一步打算做什么：<code>/compact keep the carving and camera decisions, the trailer is next</code>（保留刻滑和镜头方面的决定，接下来做预告片）。</p>
+<p>有时候弯路走得太远，已经没法撤回了。这时我会把这一版干脆扔掉。让 Claude 把学到的东西写下来，然后带着一段更好的开场白，开一个新会话。</p>
+<div class="nav"><a href="9.html">← 上一章</a> · <a href="./">目录</a> · <a href="11.html">下一章 →</a></div>
+</div></body>
+</html>

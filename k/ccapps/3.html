@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2. 只跟一个 Claude 对话，让它指挥其他的 — 我是怎么用 Claude Code 开发应用的</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">我是怎么用 Claude Code 开发应用的　3/12</p>
+<div class="nav"><a href="2.html">← 上一章</a> · <a href="./">目录</a> · <a href="4.html">下一章 →</a></div>
+<h2>2. 只跟一个 Claude 对话，让它指挥其他的</h2>
+<p>做更复杂的东西时，把它放进一个 <a href="https://code.claude.com/docs/en/claude-projects">Claude 项目</a>（Claude project）里。项目是你和一个协调者（coordinator）之间的长期对话。协调者把工作分派给各个线程（thread），每个线程都是一个完整的 Claude Code 会话，默认跑在一台单独的云端机器上。协调者负责读它们的汇报，同时随时听候你的吩咐。</p>
+<p>这样你就可以随性一点。举个例子：你可以先把游戏玩几遍，记下发现的问题（比如雪崩画面卡顿、极光太暗），再想好要加什么（比如要不要能和自己的幽灵影子比赛），然后全塞进一条提示词里。之后你又发现烟花掉帧，协调者会自己判断这个更新该交给谁。</p>
+<p><img alt="Claude 项目界面截图：中间是和协调者的对话，右侧 Threads 面板按“待审查、等你回复、进行中”列出各个线程（英文原图）" height="475" src="img/project-threads.jpg" width="800"/></p>
+<p class="cap">原文配图：Claude 项目界面。中间是和协调者的对话，右侧是它分出去的线程和各自的状态。</p>
+<div class="box"><h4>图中文字（译）</h4><ul>
+<li><strong>用户</strong>：“跑了几趟。手机上雪崩会卡，极光可以再亮点，我还想和自己的幽灵比赛。另外试试能不能把暂停菜单搞坏。”</li>
+<li><strong>Claude</strong>：“收到。我给每件事开了一个线程，有东西做好了或者需要你的时候，我会告诉你。”（修复手机上的雪崩卡顿 / 调亮极光 / 加一个幽灵滑手 / 试着搞坏暂停菜单）</li>
+<li><strong>用户</strong>：“村里的烟花也掉帧。”</li>
+<li><strong>Claude</strong>：“两者用的是同一套粒子系统。我把它转给了已经在做性能分析的那个线程。”</li>
+<li><strong>右侧线程面板</strong>：待审查——调亮极光（附前后对比帧，PR #14）；等你回复——加一个幽灵滑手：“最快用时，还是最高分？我选最快。”；进行中——试着搞坏暂停菜单（后空翻到一半时暂停，再切换标签页）、修复手机上的雪崩卡顿（在 CPU 降频的条件下用自动驾驶滑）。</li>
+</ul></div>
+<p>在项目的指令里，你可以规定 Claude 什么时候该打断你：</p>
+<pre><code>如果一件事很容易撤销，你直接拿主意，事后告诉我你是怎么定的。如果要改存档格式，或者要合并，先问我，并说说你会怎么选。凡是改动同一批文件的事，比如滑板物理，都放在同一个线程里。边做边提交、推送，给我留一个能试玩的版本。</code></pre>
+<p>项目在桌面端、网页端和手机上都能用（<a href="https://x.com/ClaudeDevs/status/2108621476538781878">这里有一段 4 分钟的上手演示</a>）。在终端里，你也可以让单个会话表现得很像一个项目：“你是总调度。把每个任务交给一个后台子智能体，各自在自己的 git worktree 里做，然后检查交回来的结果。”</p>
+<div class="nav"><a href="2.html">← 上一章</a> · <a href="./">目录</a> · <a href="4.html">下一章 →</a></div>
+</div></body>
+</html>
