@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10 条 GPT-6.3 Astra 提示词 — GPT-6.3 Astra：如何发挥 OpenAI 最强模型 101% 的实力（完整提示词教程）</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">GPT-6.3 Astra：如何发挥 OpenAI 最强模型 101% 的实力（完整提示词教程）　11/14</p>
+<div class="nav"><a href="10.html">← 上一章</a> · <a href="./">目录</a> · <a href="12.html">下一章 →</a></div>
+<h2>10 条 GPT-6.3 Astra 提示词</h2>
+<p>这 10 条提示词覆盖了我用 Astra 做的 90% 的事情。每一条都有目标、边界和检查。</p>
+<h4><strong>1 · AGENTS.md 审查</strong></h4>
+<p>每个仓库在切换到 6.3 之后跑一次。Codex，中等推理强度。</p>
+<pre><code>阅读 https://developers.openai.com/api/docs/guides/latest-model
+（Prompting best practices 一节）。对照它审查 AGENTS.md 和 .agents/。
+标出值得试删的宽泛格式、风格和前端规则，仍在用 Pro 或
+Ultrafast 的配置，在有测试的任务上要求确认的规则，以及没有办法
+验证的任务。两边的原话都引用，给出最小的 diff。
+安全规则单独列出，不要动它们。先给方案。</code></pre>
+<h4><strong>2 · 先弄清意图</strong></h4>
+<p>适合任何乱糟糟的项目或含糊的需求。灵感来自 gabriel1 的万能提示词。</p>
+<pre><code>动手之前，先读一遍我写过的所有关于这个项目的内容，从最新的开始。
+用 3 句话告诉我，我到底想达成什么，是给谁用的。列出你会质疑的地方。
+然后提出能达成这个目标的最简单版本，以及我们怎么证明它有效。
+等我确认后再动手。</code></pre>
+<h4><strong>3 · 结果 + 验证（修 bug）</strong></h4>
+<pre><code>GOAL（目标）：[做完时应该是什么样子]
+CONTEXT（背景）：[复现步骤、日志、上一个正常的提交]
+BOUNDARY（边界）：[哪些不能改]
+VERIFY（验证）：先复现，再修复，重新跑复现步骤，运行最小的
+相关测试集，汇报命令和结果。
+如果某个障碍只影响其中一部分，先把其余部分做完，并说明还剩什么。</code></pre>
+<h4><strong>4 · 持续模式目标</strong></h4>
+<p>Codex，打开 ∞。只在检查能自动完成时使用。</p>
+<pre><code>/goal [用一句话写结果]。
+Constraints（约束）：[工具、边界、要避免的事]。
+Verification（验证）：[测试、指标、截图检查] 必须通过。
+Deadline（截止时间）：[时间] 前准备好，等我审阅。有帮助的话可以用子智能体。
+每完成一个阶段或改变方向时，告诉我一声。</code></pre>
+<h4><strong>5 · 通宵批量任务</strong></h4>
+<pre><code>这是我今晚所有的反馈，按优先级排序：
+1. [...]  2. [...]  3. [...]
+你有 [N] 小时。用子智能体分工。
+不要等我。遇到需要我决定的事，就选最稳妥、可撤回的做法，
+记下来，然后继续。
+早上汇报：改了什么，替我做了哪些选择，还剩什么。</code></pre>
+<h4><strong>6 · 音频回顾</strong></h4>
+<pre><code>听一下附带的录音。[谁在说话，内容是什么。]
+给我：最重要的 5 个时刻（mm:ss + 原话）、语气的变化、
+背景里发生的事，以及任何文字稿会漏掉的东西。
+拿不准的说话人标记为 unknown。不要写总结段落。</code></pre>
+<h4><strong>7 · 视频拆解</strong></h4>
+<pre><code>带着声音看一遍附带的视频。[视频里发生了什么。]
+借助音频缩小范围，找到[那个时刻 / 那个错误 / 那个变化]，
+然后用更高的帧率仔细查看那几秒。
+回答时附上时间戳，并说明你逐帧看到了什么。
+然后做一个 30 秒的讲解短片，加上箭头和配音。</code></pre>
+<h4><strong>8 · 设计简报</strong></h4>
+<pre><code>给[受众]做一个[产品]，他们[所处的情境]。
+它应该给人[3 个形容词]的感觉。参考：[一张真实的图片或一个网站]。
+第一屏 = 真实的产品，而不是营销内容。
+完成之前：用 Playwright 截取桌面端和 390px 手机端的截图，
+看一看，修好重叠和任何千篇一律的地方。两个都给我看。</code></pre>
+<h4><strong>9 · 两个方案并排比较</strong></h4>
+<pre><code>用两个子智能体分别做[方案 A]和[方案 B]，放在各自的 worktree 里，
+用同样的数据和验收标准：[标准]。
+把两个并排截图，给每条标准打分，推荐一个。
+不要合并。</code></pre>
+<h4><strong>10 · 自我审查</strong></h4>
+<pre><code>以在生产环境里对它负责的工程师身份，审查你刚做出来的东西。
+按影响大小列出前 10 个问题，并附证据（文件:行号、失败的命令、
+截图）。包括需求文档漏掉的产品漏洞。
+修掉前 3 个，证明每个修复都有效，其余的列给我。</code></pre>
+<div class="nav"><a href="10.html">← 上一章</a> · <a href="./">目录</a> · <a href="12.html">下一章 →</a></div>
+</div></body>
+</html>

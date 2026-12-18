@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>05. 长任务跑到一半时引导它 — GPT-6.3 Astra：如何发挥 OpenAI 最强模型 101% 的实力（完整提示词教程）</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">GPT-6.3 Astra：如何发挥 OpenAI 最强模型 101% 的实力（完整提示词教程）　7/14</p>
+<div class="nav"><a href="6.html">← 上一章</a> · <a href="./">目录</a> · <a href="8.html">下一章 →</a></div>
+<h2>05. 长任务跑到一半时引导它</h2>
+<p>过去的习惯是：等智能体做完，再去纠正。到了 6.3，这个习惯会让你浪费好几个小时。</p>
+<p>Astra 的设计就是能在任务中途接收新的输入，把它并进同一次运行，同时不忘记原来的目标。</p>
+<h4><strong>在 Codex 里，引导和排队的区别</strong></h4>
+<ul>
+<li>CLI：它工作时按 Enter，是引导当前这一轮；按 Tab，是排到下一轮</li>
+<li>桌面应用：Settings › General › Follow-up behavior 设置默认行为</li>
+<li>想了解进度？在同一个会话里问（“还要多久？”），或者开一个侧边对话，免得打扰主任务</li>
+</ul>
+<p><img alt="Codex 界面截图：一个持续模式任务正在把 billing-service 迁移到 TypeScript，用户在运行中发送了一条引导消息（英文）" height="388" src="img/10.jpg" width="800"/></p>
+<p class="cap">原文配图：Codex 里的一次持续模式运行。任务跑到一半时，用户发来一条引导：“保持 invoices/ 的公开导出不变，其他团队会导入它们。”Astra 接住了这条要求，然后接着往下做。</p>
+<div class="box"><h4>图中文字（译）</h4><ul>
+<li><strong>开头的目标</strong>：/goal 把 billing-service 从 JS 迁移到 TypeScript。行为不变。strict 模式，不用显式 any。验证：tsc——strict 0 错误，完整测试套件全部通过。</li>
+<li><strong>进度更新</strong>：已运行 2 小时 41 分。完成 packages/api（214 个文件）。tsc：0 错误。1,082 / 1,082 个测试通过。接下来处理 packages/invoices。</li>
+<li><strong>改变方向</strong>：money.js 把浮点数和“分”混在一起。改用 Cents（整数）而不是 number，并为舍入补了 6 个测试。</li>
+<li><strong>引导 · 运行中发送</strong>：保持 invoices/ 的公开导出不变，其他团队会导入它们。</li>
+<li><strong>回复</strong>：明白。保持 invoices/index.ts 里每个导出的签名不变，并加一个检查，把 .d.ts 和 main 对照。继续。</li>
+</ul></div>
+<p>Dominik Kundel 就是这样执导 OpenAI 自己的发布视频的，大部分工作都在一个开着持续模式的 Codex 会话里完成。他的复盘是目前这个功能最好的实战手册：</p>
+<div class="box"><p>原文嵌入的帖子 · <a href="https://x.com/dkundel/status/2131522632688291959">dominik kundel（@dkundel）</a> · X 文章《What it’s like to direct a launch video with GPT-6.3 Astra》（用 GPT-6.3 Astra 执导一支发布视频是什么体验）</p><p>（帖子正文只有文章链接。）</p></div>
+<h4><strong>他实际做了什么</strong></h4>
+<ul>
+<li>第一版：Astra 用 18 分钟给出 14 个创意，接着做出一段 52 秒、带音效的成片，大约用了 3000 万 token（算上调研是 4000 万）</li>
+<li>睡前：8 分钟里发了 5 条消息，最后给了一个截止时间和拆分工作的许可：“你可以用子智能体分头推进。所有事情加起来，你一共有 6.5 小时”</li>
+<li>45 分钟后，用手机：又引导了一次，要求给机械臂场景做一张 ImageGen 参考图</li>
+<li>5.5 小时后：两个版本都按所有修改做好了，按时交付</li>
+</ul>
+<h4><strong>让任务不跑偏的引导提示词</strong></h4>
+<pre><code>引导，不要重来：保留原来的目标和所有已完成的工作。
+新约束：任何球队都不能连续打三场客场。
+只重新检查受影响的部分，然后从刚才的地方继续。
+截止时间不变：07:00 前全部准备好，等我审阅。</code></pre>
+<p>在 API 里，回合中途的引导通过 WebSocket 用 ws.response.steer(...) 发送。引导不会延长 24 小时期限。想续期，就再追加一个带持续模式设置的 configuration_update 项。</p>
+<p>Gegam 早在他的 6.2 指南里就指出过这一点：用 Claude 时，一个顺带的问题会变成新的主目标，而 Astra 会守住原来的目标。他对 6.3 的第一印象是，它变得更勤勉了：</p>
+<div class="box"><p>原文嵌入的帖子 · <a href="https://x.com/Gegam245074/status/2131502201784643823">Gegam（@Gegam245074）</a></p><p><strong>GPT-6.3 Astra：第一印象</strong></p><ol>
+<li>6.3 变得勤勉了很多很多。它很懂意图，含糊的提示词也处理得很好，几乎任何任务都能自己完美完成。它不停下，也不偷懒。它工作的样子，就是任何一个好模型该有的样子。</li>
+<li>GPT 不再是代码质量最差的模型了。它现在写出的是我见过最好的代码：简洁，在工程意义上犀利，像资深高级开发写的那种优化过的“忍者代码”。GPT-6.3 Astra 的代码几乎在所有方面都胜过 Opus 5.5 和 Gemini 4 Neon。它还是喜欢夹带一些晦涩的写法，但用指令很容易纠正。</li>
+<li>重要而复杂的任务，我只会放心交给 6.3 Astra。它是唯一不会漏掉细节的模型。把它的代码和 Opus 5.5、Gemini 4 Neon 放在一起比，Astra 从不漏掉你给的计划里的细节。它还会主动考虑到需求里没写的细节，Opus 和 Gemini 从来不这样做。和 Astra 相比，Opus 5.5 写的代码很臃肿，还会漏掉细节。Gemini 写的是刚好能跑的最低限度代码，不经过彻底审查，撑不住严肃的生产环境。</li>
+<li>正如我在之前那篇 6.3 影子测试的评测里提到的，Astra 有产品 sense（产品直觉）。以前从来没有模型有过。我指的不是 UX/UI 设计，而是在技术实现和用户达成某个具体目标的路径交汇的地方，你的项目是怎么运作、给人什么感受的。比如审查时，Astra 可能会建议加一个新的 API 方法，让用户在你的产品里获得更好的体验。</li>
+<li value="6">同样是产品 sense 这个话题，还值得一提的是最好的 UX 审查和最聪明的 UX 方案。它能自己从 A 点走到 B 点，发现你和你团队的产品经理都想不到的问题。它设计的仪表盘原型非常完美，没有 Claude 老爱加的那些奇怪东西。不再有标签莫名其妙的奇怪徽章，不再有写着“已考虑需求中的某个技术细节”的文字块，也没有其他类似的怪毛病。</li>
+<li>最好的科研能力，而且能把最难的任务做完，不会半途搞砸。我给了 Astra 一个任务，设计一个处理游戏动画的 AI 模型。Astra 能轻松逆向任何软件，构建数据集，设计你的模型架构，然后几乎毫无问题地高高兴兴把它训练出来。它自己看指标，提出假设，不断改进。Claude 绝不会自己把这个任务坚持做完。</li>
+<li>我还想特别说说它找 bug 和做审查的质量。每一代 Astra 模型做这件事都几乎完美，但 6.3 更进一步。它现在会画漂亮的图，整理出最详细的文档，以手术般的精度构建复杂的多步交互场景，找出你系统里最深层的缺陷。它排版报告、用大白话解释的方式，有 Gemini 4 Neon 的味道，风格非常像。</li>
+<li>Astra 终于不再像个机器人一样说话了。我一直用俄语和模型交流，因为它们的 RLHF 在俄语上比英语好得多。这次它的回答非常清楚，读起来很舒服。我觉得它一点也不比 Neon 差。</li>
+<li>Astra 终于不再像个机器人一样说话了。我一直用俄语和模型交流，因为它们的 RLHF 在俄语上比英语好得多。这次它的回答非常清楚，读起来很舒服。我觉得它一点也不比 Neon 差。</li>
+<li>我还没在设计、3D、视频理解或空间推理上测试 6.3 Astra。我会在另一篇带示例的评测里讲这些。</li>
+</ol><p><strong>结论</strong></p><p>GPT 系列模型一直都聪明绝顶。但每次都缺点什么，感觉它们的潜力被严重压制了。现在这份聪明才被全力发挥出来。OpenAI 做得很好，修好了我最在意的两个问题：代码质量和勤勉程度。不过这两个问题只是更深层问题的表象。修好它们之后，GPT-6.3 Astra 还顺带获得了很多其他不错的改进。它绝对是一个非常好的模型。</p><p>我会继续测试。我相信也会找到一些缺点，到时再单独写一篇帖子汇总。</p></div>
+<div class="nav"><a href="6.html">← 上一章</a> · <a href="./">目录</a> · <a href="8.html">下一章 →</a></div>
+</div></body>
+</html>

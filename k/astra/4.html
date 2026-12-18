@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02. 为 Astra 重写 AGENTS.md — GPT-6.3 Astra：如何发挥 OpenAI 最强模型 101% 的实力（完整提示词教程）</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">GPT-6.3 Astra：如何发挥 OpenAI 最强模型 101% 的实力（完整提示词教程）　4/14</p>
+<div class="nav"><a href="3.html">← 上一章</a> · <a href="./">目录</a> · <a href="5.html">下一章 →</a></div>
+<h2>02. 为 Astra 重写 AGENTS.md</h2>
+<p>这一步见效最快，而且和大多数人拿到新模型后的做法正好相反。</p>
+<p>OpenAI 给 6.3 写的提示词指南，开头只有一条要求：从你现有的提示词出发，试着把那些关于格式、代码风格和前端设计的宽泛规则一条一条删掉。</p>
+<p>这些规则原本是给更弱的模型打的补丁。到了 6.3，它们起了反作用：把一个更聪明的模型死死按在更差的默认做法上。</p>
+<p><img alt="对比图：左边列出建议逐条试删的规则，右边列出应当保留的规则（英文原图）" height="532" src="img/04.jpg" width="800"/></p>
+<p class="cap">原文配图：为更弱的模型写的规则，现在反而让 6.3 变差。OpenAI 的建议是：从现有提示词出发，逐条试删关于格式、代码风格和前端设计的宽泛指令，保留你的应用真正依赖的部分。</p>
+<div class="box"><h4>图中文字（译）</h4><ul>
+<li><strong>逐条试删（TEST-REMOVE · one at a time）</strong>：
+          “Always end with a summary and next steps.”（结尾一定要附上总结和下一步）——你的应用可能只需要一行状态说明。这是 OpenAI 自己举的可删示例。
+          “Use bullet points. Keep answers under 200 words.”（用要点列出，回答控制在 200 词以内）——宽泛的格式规则。6.3 会根据你点名的读者自己决定格式。
+          “Write clean, readable code. Prefer small functions.”（写干净、易读的代码，尽量用小函数）——泛泛的风格说教。只保留代码库真正强制执行的约定。
+          “Frontend: cards, 8px radius, blue accent, shadows.”（前端：卡片、8px 圆角、蓝色强调色、阴影）——从 GPT-5.5 时代留下来的 40 行品味规则。先试着删掉。
+          “Stop and ask me before every change.”（每次改动前都停下来问我）——在有测试的任务上，这只会让任务卡住。只有风险高或不可逆的步骤才需要先问。</li>
+<li><strong>保留（KEEP）</strong>：
+          “All DB access goes through repo/ (never raw SQL in handlers).”——架构约定，代码依赖它。
+          “Never read or print .env, keys or customer data.”——安全边界，审查时绝不能碰。
+          “API responses must match schemas/api.json exactly.”——别的系统要解析的输出格式。
+          “Use tokens from design/tokens.css for every color.”——现有产品的设计体系。
+          “Verify: pnpm test &amp;&amp; pnpm typecheck before you report.”——检查项。这类东西越多，6.3 做得越好，而不是越少。</li>
+<li><strong>底部</strong>：删掉一条规则 → 用你生产环境的推理强度重跑同样的任务 → 质量不变，就保持删除。示例规则仅作说明，分类来自 OpenAI。</li>
+</ul></div>
+<ul>
+<li>先删：“结尾一定要附上总结和下一步”、“用要点列出”、泛泛的代码风格说教、冗长的前端品味规则</li>
+<li>再删：在有测试的任务上，“每次改动前都停下来问我”这类规则</li>
+<li>保留：架构约定、安全边界、你的应用要解析的输出格式、现有产品的设计 token</li>
+</ul>
+<p>OpenAI 的 Eric Lim 在发布当晚也发了同样的建议，还多了一句很多人会跳过的话：从中等推理强度开始。</p>
+<div class="box"><p>原文嵌入的帖子 · <a href="https://x.com/ericlim/status/2131515954270236760">eric（@ericlim）</a></p><p>几个充分发挥 6.3 Astra 能力的小建议：</p><ul>
+<li>重新看看你的 AGENTS.md 和现有提示词。删掉从旧模型时期积累下来的多余指令，同时保留重要的架构约定和安全边界。</li>
+<li>聚焦想要的结果、相关约束和验收标准，把具体怎么实现交给 Codex 决定。</li>
+<li>鼓励它质疑你的假设、调查失败原因，并在任务范围内尝试别的办法。</li>
+<li>日常工程任务从中等推理强度开始，复杂度需要时再调高。</li>
+</ul><p>🔗 更新后的提示词最佳实践（见原帖链接）</p></div>
+<h4><strong>让 Astra 审查它自己的规则</strong></h4>
+<p>别手动做这件事。让 Astra 去读官方指南，再审查你的配置。发布第一天流传开的这个思路，是 Vox 发出来的：</p>
+<div class="box"><p>原文嵌入的帖子 · <a href="https://x.com/Voxyz_ai/status/2131467351472365956">Vox（@Voxyz_ai）</a></p><p>OpenAI 的 GPT-6.3 Astra 官方指南发布了。你可以让 Astra 读一遍，再按新模型更新你的提示词、规则和 API 调用。</p><p>持续模式：Astra 会在一个任务上持续工作，质疑自己的假设，用每一次尝试改进下一次，不用等你再发提示词。在 Codex 应用里点 ∞ 或输入 /persistent。在 API 里最长可以跑 24 小时。</p><p>原生音频和视频：Astra 能看、能听自己做出来的东西，比如一段动画或一段录屏，再加以改进。</p><p>Pro 模式和 Ultrafast 模式已经取消，还设成这两个模式的旧配置需要改。指南还建议逐条试删关于格式、代码风格和前端设计的宽泛规则。</p><p>今天开始推出（如果 /model 里没看到，运行 codex update）。先运行 <code>codex -c web_search=live</code>，然后发送下面这段 👇</p><p>“阅读 [官方指南链接]，对照它审查我的 AGENTS.md、技能、提示词和 OpenAI API 调用。标出：1. 指南建议试删的宽泛格式、代码风格或前端设计规则。2. 仍在使用 Pro 或 Ultrafast 模式的配置。3. 让你中途停下来确认的规则，或者没有办法验证结果的任务。4. 你的原生音频和视频能力可以取代的音频转写或抽帧脚本。每一项都引用我的原话和指南的原话，用 diff 给出最小的修改。安全和权限相关的改动单独列出。先给我看，暂时什么都不要改。”</p></div>
+<blockquote><p>我自己的审查版本，针对 Codex 做了精简：</p></blockquote>
+<pre><code>阅读 https://developers.openai.com/api/docs/guides/latest-model
+（“Prompting best practices”一节）。
+
+然后对照它，审查这个仓库里的 AGENTS.md、.agents/ 下的每个技能，
+以及所有 OpenAI API 调用。
+
+标出以下内容，并注明文件和行号：
+1. 关于格式、代码风格或前端设计的宽泛规则，也就是
+   指南建议试删的那些。按它们对你的约束程度排序。
+2. 仍在使用 Pro 模式或 Ultrafast 的配置。
+3. 在有测试的任务上，让你停下来等待确认的规则。
+4. 没有办法验证结果的任务。
+
+每一项都要：引用我的原话，引用指南的原话，给出最小的 diff。
+安全和权限规则单独列出，不要动它们。
+先给我看方案。暂时什么都不要改。</code></pre>
+<h4><strong>修好会出问题的配置</strong></h4>
+<p>6.3 已经取消了 Pro 模式和 Ultrafast。旧配置会直接报错，不会悄悄退回到别的模式。</p>
+<pre><code># 在 Codex 里：让 OpenAI Docs 技能迁移项目
+$openai-docs migrate this project to gpt-6.3-astra
+
+# Responses API
+model: "gpt-6.2-astra"  -&gt;  "gpt-6.3-astra"
+reasoning: {"mode": "pro"}  -&gt;  删掉 "mode"（默认就是 standard）
+service_tier: "ultrafast"  -&gt;  改成 "fast" 或直接省略
+
+# Agents API 中已保存的智能体：把 service_tier 设为 "fast" 或 "auto"，
+# 并且必须和修改模型放在同一个请求里，否则更新会失败</code></pre>
+<p>然后在同样的任务上跑你的评测，每次只删一条规则。如果质量没变，这条规则就保持删除。</p>
+<p>“少写规则”这个想法，也是发布前一晚那条帖子爆火的原因。Gabriel 那条用来修复 vibe coding 项目的“万能提示词”有 1.1 万次收藏，核心观点是：每一条硬性规则都会消耗模型的智商。</p>
+<div class="box"><p>原文嵌入的帖子 · <a href="https://x.com/gabriel1/status/2130749150522114306">gabriel（@gabriel1）</a> · X 文章《the master prompt (fix any vibecoded project)》</p><p>我让 AI 翻遍我写过的每一条提示词，把所有提示词技巧汇总成一条万能提示词。</p><p>用这条提示词去做你 vibe coding 出来的 v2 项目，复杂度应该能降到原来的十分之一，项目也会好改很多。</p></div>
+<p>Owen Gretzinger 在 Astra 上试了它，还“求”大家都这么做：</p>
+<div class="box"><p>原文嵌入的帖子 · <a href="https://x.com/owengretzinger/status/2131496499033022704">owen（@owengretzinger）</a></p><p>我<em>求</em>你们用 GPT-6.3 Astra 在自己所有项目上跑一遍这条提示词。</p></div>
+<h4><strong>然后再加回真正有用的 3 行</strong></h4>
+<p>删只是一半。OpenAI 的指南还引用了自家 Codex 的系统提示词，其中三条规则正好能解决智能体最常见的三种失败：被你一反驳就让步，遇到第一个障碍就停下，还有一干就是一小时一声不吭。Vox 连夜把它们摘了出来，帖子也火了：</p>
+<div class="box"><p>原文嵌入的帖子 · <a href="https://x.com/Voxyz_ai/status/2131539538401255699">Vox（@Voxyz_ai）</a></p><p>强烈建议把 OpenAI 自家 Codex 系统提示词里的这 3 条规则加进你的 AGENTS.md。</p><p>OpenAI 刚在新的 GPT-6.3 Astra 指南里公开了它们，针对的是会让步、会停滞、跑到一半就没动静的智能体。</p><p>关于被反驳：“当用户质疑你的工作时，就事论事地评估反馈。如果你的推理仍然成立，就为它辩护。如果不确定，就进一步调查。如果你错了，就承认具体错在哪里并改正。”</p><p>关于障碍：“如果你选择的做法遇到障碍，导致你停止或暂停工作，就在任务范围内换一种做法并继续，除非用户的指示、适用的政策或真正的技术依赖本身要求保持那个条件。”</p><p>关于长任务：“在持续工作期间，争取大约每 60 秒发一条简短的进度说明。在你手头这一步做完后的自然节点发送，然后继续任务。”</p></div>
+<pre><code>## 工作方式（AGENTS.md）
+- 我提出异议时，就事论事地判断。如果你的推理仍然成立，就为它辩护；
+  如果不确定，就去调查；如果错了，就说清楚具体错在哪里。
+- 如果你的做法遇到障碍，就在任务范围内换一种做法，继续往下做。
+  只有我的指示、某项政策或真正的技术依赖，才是停下来的理由。
+- 长时间运行时，大约每 60 秒在自然的停顿处发一条简短的进度更新，
+  然后继续。</code></pre>
+<div class="nav"><a href="3.html">← 上一章</a> · <a href="./">目录</a> · <a href="5.html">下一章 →</a></div>
+</div></body>
+</html>

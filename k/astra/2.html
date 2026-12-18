@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPT-6.3 Astra 有什么变化 — GPT-6.3 Astra：如何发挥 OpenAI 最强模型 101% 的实力（完整提示词教程）</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">GPT-6.3 Astra：如何发挥 OpenAI 最强模型 101% 的实力（完整提示词教程）　2/14</p>
+<div class="nav"><a href="1.html">← 上一章</a> · <a href="./">目录</a> · <a href="3.html">下一章 →</a></div>
+<h2>GPT-6.3 Astra 有什么变化</h2>
+<p>新东西有三样，每一样都会改变你写提示词的方式。这篇指南后面的所有内容，都建立在这张图上。</p>
+<p><img alt="信息图：GPT-6.3 Astra 的三个运行入口、三种思考方式、三种输入类型，底部是人与模型的分工（英文原图）" height="522" src="img/01.jpg" width="800"/></p>
+<p class="cap">原文配图：一张图看懂 GPT-6.3 Astra 的新变化。紫色框是 6.2 没有的东西，每一项都会改变提示词的写法。</p>
+<div class="box"><h4>图中文字（译）</h4><ul>
+<li><strong>标题</strong>：“三个入口，三种思考方式，两种新感官”。副标题：一页纸看完 GPT-6.3 Astra 的所有新东西。紫色框是 6.2 没有的，每一项都会改变你写提示词的方式。</li>
+<li><strong>在哪里运行</strong>：Codex 应用 / CLI / IDE（订阅制）：默认上下文 272K，支持 /persistent、/goal、/plan，按 Enter 引导当前回合，按 Tab 排到下一回合。ChatGPT Work（订阅制）：文档、幻灯片、调研、Drive 和 Slack 数据源，在模型选择器的 Advanced 里选。API · Responses / Agents（按 token 计费）：gpt-6.3-astra，上下文 1.05M，输出 128K，每百万 token 输入 $8（缓存 $0.40）、输出 $40。</li>
+<li><strong>怎么思考</strong>：推理强度（默认）：从中等开始（OpenAI 的日常默认值），需要深度规划时用高，只有无法用别的办法验证时才用最高。持续模式 ∞（新）：一个目标，多次尝试，会质疑自己的假设，最长 24 小时，需要一个它能运行的检查。Ultra · 子智能体（并行）：把大任务拆给多个智能体并行处理，更快，但不会想得更深。</li>
+<li><strong>能接收什么</strong>：文本 + 图像：截图、设计稿、图表、你的代码库和文档。音频（原生，新）：语气、背景声、音乐，每分钟约 1,200 个计费 token，每段最长 20 分钟。视频（原生，新）：video_read 工具，抽取画面帧和声音，并在关键时刻用更高帧率放大查看。</li>
+<li><strong>底部分工</strong>：你：给出结果和检查 → Astra：规划、构建、回看、重试 → 你：引导和判断。</li>
+</ul></div>
+<ul>
+<li>GPT-6.3 Astra（中等推理强度）：干重活的日常主力，比如跨多个文件的 bug、设计、文档、调研</li>
+<li>GPT-6.3 Astra（持续模式 ∞）：一个目标，多次尝试，最长 24 小时，按你给的标准自我检查</li>
+<li>GPT-6.3 Astra（Ultra / 子智能体）：把大任务拆给多个智能体并行处理，完成得更快</li>
+<li>GPT-6.2 Sol：OpenAI 自己推荐的日常编程模型，便宜的那条路</li>
+<li>你：写清楚结果和检查方式，情况变了就引导它，最后判断结果</li>
+</ul>
+<p>OpenAI 自己的指南，一句话概括就是：少写，多验证，让它跑得更久。</p>
+<div class="nav"><a href="1.html">← 上一章</a> · <a href="./">目录</a> · <a href="3.html">下一章 →</a></div>
+</div></body>
+</html>

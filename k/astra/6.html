@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04. 使用持续模式（Persistent mode） — GPT-6.3 Astra：如何发挥 OpenAI 最强模型 101% 的实力（完整提示词教程）</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">GPT-6.3 Astra：如何发挥 OpenAI 最强模型 101% 的实力（完整提示词教程）　6/14</p>
+<div class="nav"><a href="5.html">← 上一章</a> · <a href="./">目录</a> · <a href="7.html">下一章 →</a></div>
+<h2>04. 使用持续模式（Persistent mode）</h2>
+<p>持续模式是这次的主打功能，也是最容易把一周额度浪费掉的方式。</p>
+<p>它给一次请求的时间，比最高推理强度还要多得多：Astra 会质疑自己的假设，重新尝试，对照你的标准检查，然后一连干好几个小时。在 API 里，这个时间窗口是 24 小时。</p>
+<p><img alt="ChatGPT 输入框截图：模型选择器显示 GPT-6.3 Astra Persistent，上方弹出的面板标题为 Persistent，滑块右端是 ∞ 符号" height="339" src="img/06.jpg" width="800"/></p>
+<p class="cap">原文配图：在模型选择器里选中 GPT-6.3 Astra Persistent，滑块拉到最右的 ∞，就进入持续模式。</p>
+<h4><strong>怎么打开</strong></h4>
+<ul>
+<li>桌面应用：Settings › General › Persistent mode，然后在模型选择器里选 ∞</li>
+<li>Codex 应用、CLI 或 IDE：输入 /persistent 或 /goal，在支持的模型上，两者都会启动持续模式</li>
+<li>还不清楚什么算“做完”？先用 /plan，让它来采访你，再把计划变成一个目标</li>
+</ul>
+<p>OpenAI Codex 团队的 Eric Provencher 建议，试之前先读一下文档：</p>
+<div class="box"><p>原文嵌入的帖子 · <a href="https://x.com/pvncher/status/2131470647322911217">eric provencher（@pvncher）</a></p><p>用 Astra 6.3 试持续模式之前，先读读这个！这是一种取代目标模式（goal mode）的新工作方式，遇到开放式任务，它可以一直干下去！</p><p>拿它来做你最有野心、最有创意的任务吧！</p></div>
+<p>多出来的时间为什么值得：</p>
+<p><img alt="折线图：最高推理强度下，开放数学研究题 67.3%、KernelGen 1P 60.8%；持续模式下分别升到 78.5% 和 76.5%（英文原图）" height="468" src="img/07.jpg" width="800"/></p>
+<p class="cap">原文配图：同一个 Astra，时间更多，提升 11 到 16 个百分点。OpenAI 在两项最难的内部评测上给 GPT-6.3 Astra 每道题最多 24 小时，并与最高推理强度对比。</p>
+<div class="box"><h4>图中文字（译）</h4><ul>
+<li>左边：最高推理强度（Max effort）。右边：持续模式（不超过 24 小时）。</li>
+<li>开放数学研究题：67.3% → 78.5%，提升 11.2 个百分点。</li>
+<li>KernelGen 1P（AI 硬件内核）：60.8% → 76.5%，提升 15.7 个百分点。</li>
+<li>左侧小字：同一个模型，更多时间。</li>
+</ul></div>
+<p>在 KernelGen 1P 上，它从最高推理强度的 60.8% 提升到持续模式的 76.5%。在高难度的开放数学题上，从 67.3% 提升到 78.5%。</p>
+<p>再看看这在真实任务里是什么样。同一个请求，给一个关于纳维-斯托克斯方程的证明做动画：持续模式大约用了 25 分钟，Ultra 用了 7 分钟。</p>
+<p><img alt="左右对比截图：左边 Persistent，约 25 分钟完成，画面是“Infinite speed, finite energy.”；右边 Ultra，约 7 分钟完成，画面是“The shrinking vortex”（英文）" height="295" src="img/08.jpg" width="784"/></p>
+<p class="cap">原文配图：同一个请求的两种做法。左边持续模式约 25 分钟，右边 Ultra 约 7 分钟，两边都做成了一个纳维-斯托克斯证明的可视化短片。</p>
+<h4><strong>OpenAI 官方文档里的目标模板</strong></h4>
+<pre><code>/goal 把这个代码库从 JavaScript 迁移到 TypeScript。
+
+Outcome（结果）： 行为不变，每个文件都改成 .ts，开启 strict 模式。
+Constraints（约束）： 不要显式使用 `any`。不要改公开导出。
+              除非某个类型需要，否则不要升级依赖。
+Verification（验证）： tsc --strict 通过，零错误。
+              完整测试套件通过。汇报 diff 统计。
+
+每完成一个包或改变方向时，发一条简短更新。
+如果没有变化，就不用发。</code></pre>
+<p>如果目标没有检查，Astra 就分不清“好”和“差不多就行”，持续模式会一直跑下去，花的都是你的 token。OpenAI 说得很直白：持续模式可能消耗多得多的 token，所以你可能会更早碰到限额。</p>
+<p><img alt="流程图：你负责开始、引导和判断，Astra 在持续运行中循环尝试、检查、质疑、下一次尝试，直到检查通过或到达 24 小时期限（英文原图）" height="522" src="img/09.jpg" width="800"/></p>
+<p class="cap">原文配图：按下发送之后会发生什么。开始、引导和最终判断都由你掌握。Astra 自己循环“尝试 → 检查 → 质疑 → 重试”。你负责写好开头和检查，情况有变时引导它，最后评判结果。</p>
+<div class="box"><h4>图中文字（译）</h4><ul>
+<li><strong>你 · 开始</strong>：结果 + 约束 + 一个它能运行的检查。</li>
+<li><strong>尝试</strong>：构建、渲染、运行。<strong>检查</strong>：跑测试、回看成片。<strong>质疑</strong>：审视自己的假设。<strong>下一次尝试</strong>：用上学到的东西。</li>
+<li><strong>完成 · 由你判断</strong>：检查通过，或者到达 API 的 24 小时期限。</li>
+<li><strong>你 · 引导（随时）</strong>：按 Enter 引导当前这一轮，按 Tab 排到下一轮。</li>
+<li><strong>休息</strong>：两次检查之间的等待，不消耗模型 token。</li>
+<li><strong>底部</strong>：没有检查 = 没有出口。这个循环会一直花下去，直到期限或你的限额用完。</li>
+</ul></div>
+<h4><strong>测试者拿它做了什么</strong></h4>
+<div class="box"><p>原文嵌入的帖子 · <a href="https://x.com/skirano/status/2131468244158726622">Pietro Schirano（@skirano）</a> · 附视频</p><p>我没法形容 Astra 6.3 有多强大。</p><p>它好到完全可以叫 GPT-7。</p><p>你想要的几乎任何东西，它都能变出来。它是 LLM，同时也是一个能原生理解音频和视频的世界模型。</p><p>这是用一条提示词、开持续模式跑了 24 小时做出来的。</p></div>
+<div class="box"><p>原文嵌入的帖子 · <a href="https://x.com/clairevo/status/2131489547473310050">claire vo 🖤（@clairevo）</a> · 附图片</p><p>当然，我也做了<em>真正</em>的工程活，比如让 gpt-6.3 + Codex 持续模式跑了 12 小时，从我的代码库里删掉了 25 万行代码。</p></div>
+<p>注意其中的规律。这些任务都有 Astra 能自己检查的东西：游戏能玩，代码能编译，1,200 场测试对局能跑完。</p>
+<h4><strong>持续模式跑 30 分钟能换来什么</strong></h4>
+<p>发布当晚，Jason（jxnlco，在 OpenAI 工作）请大家在评论里丢提示词，然后在 Codex 里用 Astra 的持续模式，每条跑 30 分钟。这些回复是目前 6.3 最好的免费提示词库：</p>
+<div class="box"><p>原文嵌入的帖子 · <a href="https://x.com/jxnlco/status/2131469647434428754">jason（@jxnlco）</a></p><p>在下面丢一条提示词。我会在 Codex 里用 GPT-6.3 Astra 的持续模式跑 30 分钟，然后分享结果！</p></div>
+<p>最后交出亮眼成果的提示词，都是同一个样子：一个具体的成品，硬性的技术约束，再加上一个成果必须通过的内置测试。</p>
+<p>一个单文件 Three.js 场景：暴风雨海面上的一座发条灯塔，Gerstner 波海洋着色器，小船和浮标在 JS 里随同一片波浪起伏，互相咬合的黄铜齿轮，体积光束，白天/暴风雨滑块，泛光效果，不用任何外部素材。28 分钟完成：</p>
+<div class="box"><p>原文嵌入的帖子 · <a href="https://x.com/jxnlco/status/2131493241568801089">jason（@jxnlco）</a> · 附视频</p><p>@humbljedi 28 分钟</p></div>
+<p>一个从零开始、用 WebGPU 计算着色器写的实时路径追踪器，一个 HTML 文件，不用任何库：Cornell box、玻璃龙、金兔子、投出光谱彩虹的棱镜、水面焦散、雾，在 GPU 上构建 BVH，对 1,000 块发光瓷砖使用 ReSTIR：</p>
+<div class="box"><p>原文嵌入的帖子 · <a href="https://x.com/jxnlco/status/2131489672669065268">jason（@jxnlco）</a> · 附视频</p><p>@karanganesan（帖子只有一条回复和一个视频，没有其他文字）</p></div>
+<p>还有一个开放式的：对着一条康奈尔大学纺织品的帖子说，“给这个做个 3D 模拟，再做点新东西”。Astra 用 30 分钟做了一个织机模拟，还设计了一盏受它启发的灯：</p>
+<div class="box"><p>原文嵌入的帖子 · <a href="https://x.com/jxnlco/status/2131499726663262506">jason（@jxnlco）</a> · 附图片</p><p>@ChangJonathanC GPT-6.3 Astra 用 30 分钟做出了 Interlace，一个 3D 混合织机模拟，以及 Bloom，一盏受它启发的纺织灯。视频见下。</p></div>
+<p>再看看那串回复里效果差的提示词有什么共同点：“解决这个著名的开放问题，不许出错”。没有 Astra 能运行的检查，也没有算数的部分成果。一个没有终点线的目标，持续模式也救不了。</p>
+<pre><code>[持续模式，30 分钟预算]
+把 &lt;一个成品&gt; 做成 &lt;单个文件 / 仓库 / 可打印的零件&gt;。
+硬性约束：&lt;技术&gt;、&lt;不用外部素材&gt;、&lt;性能目标&gt;。
+只有通过 &lt;它必须经受的测试：模拟通过、
+笔记本 GPU 上达到 60fps、每个零件不用支撑都能打印&gt; 才算完成。
+录一段 20 秒的成果画面，回看一遍，把看起来不对的地方修好。
+如果时间用完，就交付能跑的最好版本，并列出还缺什么。</code></pre>
+<p>我目前见过最长的单条提示词运行，来自 OpenAI DevX 团队的 Dominik Kundel：一段 40 秒的日落时分开车穿过森林的视频，由 Astra 用 C++ 或 Rust 从零写的 GPU 渲染器渲染。一条提示词，持续模式，6 小时的预算直接写在提示词里：</p>
+<div class="box"><p>原文嵌入的帖子 · <a href="https://x.com/dkundel/status/2131537806073684464">dominik kundel（@dkundel）</a> · 附视频</p><p>这是用 GPT-6.3 Astra 开持续模式、给了 6 小时预算、只用一条提示词做出来的。整个渲染器都是从零写的。</p><p>👇 完整提示词 👇</p><p>“你能渲染一段 40 秒的视频，内容是开车穿过一片稀疏的森林，从车内驾驶员的视角拍摄吗？太阳在左边，低低的，正是日落时分。画面应该照片级写实、有电影感，有正确的反射，以及变形宽银幕镜头带来的光影瑕疵。让风景尽可能令人震撼。用 C++ 或 Rust 自己写一个自定义渲染器，在 GPU 上渲染。在这件事上花 6 小时，做到你能做到的最好结果。”</p></div>
+<p>看看它写得多简短。场景、机位、光线、画面风格、工具约束（“自己写一个渲染器”），还有时间：“在这件事上花 6 小时，做到你能做到的最好结果。”当检查标准是品味时，就把时间预算写进提示词，模型会把用满整个预算当作自己的任务。</p>
+<div class="nav"><a href="5.html">← 上一章</a> · <a href="./">目录</a> · <a href="7.html">下一章 →</a></div>
+</div></body>
+</html>

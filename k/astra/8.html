@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>06. 使用音频和视频输入 — GPT-6.3 Astra：如何发挥 OpenAI 最强模型 101% 的实力（完整提示词教程）</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">GPT-6.3 Astra：如何发挥 OpenAI 最强模型 101% 的实力（完整提示词教程）　8/14</p>
+<div class="nav"><a href="7.html">← 上一章</a> · <a href="./">目录</a> · <a href="9.html">下一章 →</a></div>
+<h2>06. 使用音频和视频输入</h2>
+<p>以前，模型要借助工具把音频转写成文字、从视频里抽取画面帧。6.3 直接把声音和视频当作 token 读进来。</p>
+<p>这意味着提示词多了两种新用法：把真实录音作为输入发给它，以及让它像人类审片人一样检查渲染出来的成品。</p>
+<h4><strong>在 API 里使用音频</strong></h4>
+<pre><code>response = client.responses.create(
+    model="gpt-6.3-astra",
+    input=[{"role": "user", "content": [
+        {"type": "input_audio", "file_id": "file-abc123"},   # Files API，purpose=user_data
+        {"type": "input_text", "text":
+         "客户第一次要求退款是在什么时候？给出从这段录音开头算起的 mm:ss，"
+         "并引用原话。拿不准是谁在说话的地方，标记为 unknown。"},
+    ]}],
+)</code></pre>
+<ul>
+<li>每段录音最长 20 分钟，文件最大 100 MiB（直接内嵌时 50 MiB）</li>
+<li>支持 wav、mp3、m4a、webm、ogg 和原始 pcm（8–48 kHz）</li>
+<li>一小时的通话：切成四段 15 分钟的片段并行处理，再把每段的开始时间加到时间戳上</li>
+<li>要对同一段录音问好几个问题？保持指令和音频不变，把问题放在最后，这样就能命中提示词缓存</li>
+</ul>
+<h4><strong>在 API 里使用视频</strong></h4>
+<pre><code>response = client.responses.create(
+    model="gpt-6.3-astra",
+    tools=[{"type": "video_read", "execution": "server"}],
+    input=[{"role": "user", "content": [
+        {"type": "input_video_reference", "execution": "server",
+         "file_id": "file-xyz789"},
+        {"type": "input_text", "text":
+         "听主讲人说到价格变了的那一刻。读出屏幕上变化前后的价格。"
+         "是按月还是按年？"},
+    ]}],
+)</code></pre>
+<p>这种提示词写法直接来自 OpenAI 的文档，也是关键技巧：先用音频找到那个时刻，再让 Astra 用更高的帧率放大查看那几秒，而不是把整段视频都读一遍。</p>
+<p><img alt="成本图：1 分钟音频约 $0.0096，1 小时销售电话约 $0.58，2 秒视频约 $0.013（英文原图）" height="394" src="img/11.jpg" width="800"/></p>
+<p class="cap">原文配图：听一遍很便宜，再听一遍更便宜。新感官按 API 标价计算的输入成本，依据 OpenAI 自己给出的每分钟、每帧数字。文本输入和输出另算。</p>
+<div class="box"><h4>图中文字（译）</h4><ul>
+<li><strong>1 分钟音频：$0.0096</strong>。约 1,200 个计费输入 token（已含 2 倍音频倍率），按每百万输入 token $8 计算。</li>
+<li><strong>1 小时销售电话：$0.58</strong>。4 段 × 15 分钟 × 1,200 token = 72,000 个输入 token。切开后并行处理，记得加上各段的时间偏移。</li>
+<li><strong>2 秒视频：$0.013</strong>。4 帧 768×432 ≈ 1,616 个 token，加上 2 秒音频 = 40 个 token。模型会按每个时刻自行选择帧率。</li>
+<li><strong>容易踩坑的限制</strong>：每段录音 20 分钟；上传 100 MiB / 内嵌 50 MiB；每次请求解码后的音频不超过 64 MiB，之前的轮次也算在内。</li>
+<li><strong>更便宜的后续提问</strong>：相同的指令 + 相同的录音放在前面，问题放最后 → 命中提示词缓存。至少需要 1,024 个共享 token，且距上次不超过 30 分钟。</li>
+</ul></div>
+<h4><strong>发布第一天，大家用它做了什么</strong></h4>
+<div class="box"><p>原文嵌入的帖子 · <a href="https://x.com/sound4movement/status/2131466762399162531">Michael Wall（@sound4movement）</a> · X 文章《gpt-6.3 astra for professional musicians》（面向专业音乐人的 gpt-6.3 astra）</p><p>（帖子正文只有文章链接。）</p></div>
+<div class="box"><p>原文嵌入的帖子 · <a href="https://x.com/jxnlco/status/2131523441056784524">jason（@jxnlco）</a> · 附视频</p><p>astra 6.3 的音频感知到底有多好，看看这段鼓独奏就知道了</p></div>
+<p>Codex 团队的 Thomas Ricouard 用视频和音频理解能力，给一座水晶宫的 Blender 复原模型做了动画，过程中还一边检查自己的动画：</p>
+<div class="box"><p>原文嵌入的帖子 · <a href="https://x.com/Dimillian/status/2131468152685121921">Thomas Ricouard（@Dimillian）</a> · 附视频</p><p>欢迎 GPT-6.3 Astra！我想给大家看的第一个演示，是复原伦敦那座被毁的水晶宫。这是我见过模型搭出来的最令人印象深刻的 Blender 场景之一，也很好地展示了动画中的视频和音频理解能力！</p></div>
+<p>如果你是做声音的，Michael Wall 那篇最值得一读。他把自己 500 多首曲子喂给 Astra，让它标出曲库里的标注错误，还请它“翻译”一段 20 年前录音里的人声。</p>
+<h4><strong>让它给自己的成片做质检</strong></h4>
+<p>大多数人就是在这里白白丢掉了质量。Kundel 那次运行之所以发现了一个卡顿，只是因为 Astra 回看了钢琴演示：在一段 60 fps 的视频里，手的动作只有 24 fps。每一帧单看都没问题，动起来就不对了。</p>
+<pre><code>每次渲染之后，先带着声音把整段视频看完，再汇报。
+检查：帧与帧之间的动作（不要抖动，不要帧率不匹配）、
+接触点（脚要踩稳，手要碰到琴键）、音频要和画面上的击打同步、
+文字至少清楚显示 2 秒以上。
+把发现的问题连同时间戳列出来，修好，重新渲染。
+直到第二次完整回看什么问题都没发现，才停下来。</code></pre>
+<div class="nav"><a href="7.html">← 上一章</a> · <a href="./">目录</a> · <a href="9.html">下一章 →</a></div>
+</div></body>
+</html>

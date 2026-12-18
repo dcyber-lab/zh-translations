@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01. 配置 GPT-6.3 Astra — GPT-6.3 Astra：如何发挥 OpenAI 最强模型 101% 的实力（完整提示词教程）</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">GPT-6.3 Astra：如何发挥 OpenAI 最强模型 101% 的实力（完整提示词教程）　3/14</p>
+<div class="nav"><a href="2.html">← 上一章</a> · <a href="./">目录</a> · <a href="4.html">下一章 →</a></div>
+<h2>01. 配置 GPT-6.3 Astra</h2>
+<p><img alt="黑色背景上的 GPT-6.3 Astra 宣传图：一团蓝白色星尘旋涡，上方是 GPT-6.3，下方是 Astra" height="447" src="img/02.jpg" width="800"/></p>
+<p class="cap">原文配图：GPT-6.3 Astra 官方宣传图。</p>
+<h4><strong>方案 A · Codex 应用或 CLI（订阅制）</strong></h4>
+<p>那些刷屏的演示就是在这里做出来的。先更新，只有新版本才会出现这个模型。</p>
+<pre><code># 命令行（Codex CLI 0.177.x，12 月 11 日发布）
+npm install -g @openai/codex@latest
+codex
+/model        # 选择 gpt-6.3-astra
+
+# 桌面应用：先更新，再打开输入框下方的模型选择器
+# 如果看到 Power 滑块，打开 Advanced，选择 GPT-6.3 Astra</code></pre>
+<div class="box"><p>原文嵌入的帖子 · <a href="https://x.com/thsottiaux/status/2131473806346813510">Tibo（@thsottiaux）</a></p><p>我们发布了 GPT-6.3 Astra，付费套餐的用量是之前 Astra 模型的 3 倍。</p><p>更新桌面应用或 CLI 就能用上。同时还带来了新的持续模式，GPT-6.3 Astra 会走得更远、探索得更多，处理最难的任务时可能连续工作好几天。</p></div>
+<p class="note box">译注：Tibo 这条发布当天的帖子说持续模式“可能连续工作好几天”，与正文中 API 最长 24 小时的说法不同，具体以 OpenAI 文档为准。</p>
+<p>Plus、Pro 和 Business 用户能用的 Astra 用量，是 6.2 时的 3 倍。这也是现在可以放心把它设成默认模型的主要原因。</p>
+<h4><strong>方案 B · ChatGPT Work（浏览器、桌面端、手机端）</strong></h4>
+<p>同一个模型，但面向文档、幻灯片、调研，以及 Drive、Slack 这类已连接的数据源。产出物是文件而不是代码改动（diff）时，就用它。</p>
+<h4><strong>方案 C · API（按 token 计费）</strong></h4>
+<p><img alt="OpenAI 模型页面截图：Using GPT-6.3，GPT-6.3 Astra 的上下文窗口 1.05M tokens，最大输出 128K tokens，输入每百万 token $8，输出每百万 token $40" height="300" src="img/03.jpg" width="740"/></p>
+<p class="cap">原文配图：OpenAI 文档里的 GPT-6.3 Astra 规格。上下文窗口 1.05M token，最大输出 128K token，每百万 token 输入 $8、输出 $40。</p>
+<p>有一个数字很多人没注意到：API 提供 1.05M token 的上下文，但 Codex 运行 Astra 时默认上下文是 272,000 token。要把整个大型单体仓库一股脑丢进去，应该走 API，或者在 Codex 里开一个范围明确的会话，而不是塞进一条巨大的提示词。</p>
+<h4><strong>什么活用哪个模型</strong></h4>
+<ul>
+<li>跨多个服务的 bug、迁移、设计、视频、调研：GPT-6.3 Astra</li>
+<li>改一个文件、起草报告、日常杂事：GPT-6.2 Sol（OpenAI 自己的推荐）</li>
+<li>快速写作、截图、操作电脑：GPT-6.1 Terra</li>
+</ul>
+<p>Theo 用了一天后的评价，足以说明它处在什么位置：</p>
+<div class="box"><p>原文嵌入的帖子 · <a href="https://x.com/theo/status/2131468497335316838">Theo - t3.gg（@theo）</a></p><p>GPT-6.3 Astra 是我用过的最好的模型，遥遥领先。他们唯一做错的，就是给它起名叫 GPT-6.3。</p><p>它应该叫 GPT 7。</p><p>OpenAI 刚从第三名一跃回到第一。现在几乎所有事情，我默认都用它。</p></div>
+<p>推理强度比大家想的更重要。OpenAI 说，在大多数人实际使用的中等强度下，6.3 在关键基准测试上得分最高，每个任务的成本也最低。就从这里开始。只有任务需要深度规划时才调到高，最高强度留给那些你用别的办法都没法验证的事情。</p>
+<div class="nav"><a href="2.html">← 上一章</a> · <a href="./">目录</a> · <a href="4.html">下一章 →</a></div>
+</div></body>
+</html>

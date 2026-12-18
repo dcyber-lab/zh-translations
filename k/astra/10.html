@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>08. 用 GPT-6.3 Astra 搭建智能体 — GPT-6.3 Astra：如何发挥 OpenAI 最强模型 101% 的实力（完整提示词教程）</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">GPT-6.3 Astra：如何发挥 OpenAI 最强模型 101% 的实力（完整提示词教程）　10/14</p>
+<div class="nav"><a href="9.html">← 上一章</a> · <a href="./">目录</a> · <a href="11.html">下一章 →</a></div>
+<h2>08. 用 GPT-6.3 Astra 搭建智能体</h2>
+<p>一个 Astra 已经很好。让几个 Astra 分别尝试不同的思路，再用同一套标准评判，测试者就是这样拿到最好结果的。</p>
+<p><img alt="流程图：主会话把目标分给三个子智能体，各自在独立 worktree 里做一种方案，然后并排比较、自我审查，最后由你决定（英文原图）" height="502" src="img/12.jpg" width="800"/></p>
+<p class="cap">原文配图：分散尝试，比较，再审查。两个方案都做出来，然后让 Astra 在胜出的那个里挑毛病。Pavel Rabtsevich 一周跑了 617 个子智能体。他面对艰难选择的办法是：把每个想法交给各自的智能体，并排比较，然后在同一个会话里审查。</p>
+<div class="box"><h4>图中文字（译）</h4><ul>
+<li><strong>主会话</strong>：GPT-6.3 Astra · 你的目标。</li>
+<li><strong>子智能体 A</strong>：worktree/cards · 方案 1。<strong>子智能体 B</strong>：worktree/table · 方案 2。<strong>子智能体 C</strong>：worktree/hybrid · 备选。</li>
+<li><strong>比较</strong>：同一套标准，并排对照，截图 + 评分表。</li>
+<li><strong>自我审查</strong>：列出前 10 个问题，修掉前 3 个。</li>
+<li><strong>你来决定</strong>：合并其中一个，保留记录。</li>
+<li><strong>经验法则</strong>：并行的对话绝不编辑同一批文件。每个智能体一个 worktree。</li>
+</ul></div>
+<h4><strong>两个想法拿不定主意？两个都做</strong></h4>
+<p>Pavel 一周跑了 617 个子智能体。他最好的一招是：在两个想法之间犹豫时，把每个想法交给不同的智能体，然后把两个版本并排看。</p>
+<div class="box"><p>原文嵌入的帖子 · <a href="https://x.com/p_rabtsevich/status/2131502813192888633">Pavel Rabtsevich（@p_rabtsevich）</a> · 附图片</p><p>那一周我跑了 617 个子智能体</p><p>如果你在两个想法之间犹豫，可以让 Astra 把每个想法交给不同的智能体，然后把两个版本并排给你看</p><p>我发现，能真正看到它们之后，选择就容易多了</p><p>2/5</p></div>
+<pre><code>订单页面用卡片布局还是紧凑表格，我拿不定主意。
+启动两个子智能体，每个负责一个方案，各自在独立的 worktree 里。
+用同样的数据、同样的验收标准：5,000 行数据在 1 秒内加载完，
+在 390px 宽的手机上能用，可以用键盘操作。
+两个都做完后，把它们并排截图，按每条标准打分，推荐一个。
+不要合并任何东西。</code></pre>
+<p>并行的对话要放在各自的 worktree 里跑，绝不要动同一批文件。在笔记本上，记得打开“运行时防止休眠”（Prevent sleep while running）。</p>
+<h4><strong>大规模运行</strong></h4>
+<p>Ben Davis 同时让几百个 6.3 实例渲染 3D，还让 Astra 给他的家庭服务器做了负载均衡器。</p>
+<div class="box"><p>原文嵌入的帖子 · <a href="https://x.com/davis7/status/2131482130106773628">Ben Davis（@davis7）</a> · 附视频</p><p>这是一个串帖，记录我用 GPT-6.3 Astra 做过的众多事情中的一部分</p><p>这个模型几乎什么都能做，我玩得太开心了</p><p>首先，这是我正在做的一个更大项目的非常早期的概念</p><p>1/7</p></div>
+<div class="box"><p>原文嵌入的帖子 · <a href="https://x.com/davis7/status/2131482141611753870">Ben Davis（@davis7）</a> · 附图片</p><p>一个一直在给我家庭服务器上所有机器做负载均衡的系统，这样在几百个 6.3 实例同时运行时，我才能真正把所有 3D 渲染都做完</p><p>7/7</p></div>
+<h4><strong>在同一个会话里审查，不要新开一个</strong></h4>
+<p>Gegam 在 6.2 时代给的建议，现在更站得住脚了：直接让 Astra 审查它自己的工作，就在那个掌握全部上下文的会话里。它找出的不只是 bug，还有产品上的漏洞。</p>
+<pre><code>把自己刚做出来的东西审查一遍，就像你是那个
+要在生产环境里对它负责的高级工程师。按影响大小列出前 10 个问题：
+bug、缺失的状态、安全、性能，以及需求文档里从没提到的产品漏洞。
+每个问题都给出证据（文件:行号、一条失败的命令，或者一张截图）。
+然后修掉前 3 个，并证明每个修复都有效。其余的列成清单留给我。</code></pre>
+<p>Claire Vo 问 6.3，她的产品里哪些供应商可以用自研工具替换。大约 6 小时后，它重建了价值 1.6 万美元的开发工具和 SaaS：</p>
+<div class="box"><p>原文嵌入的帖子 · <a href="https://x.com/clairevo/status/2131489552577843373">claire vo 🖤（@clairevo）</a></p><p>我问 6.3 astra，@chatprd 里有哪些供应商可以砍掉，换成自研方案。大约 6 小时后，它重建了价值 1.6 万美元的开发工具和 SaaS。说出是哪些供应商我有点过意不去，不过……SaaS 又死了一次？</p></div>
+<p>Replit 团队发现了更“套娃”的用法：在他们的持续学习流水线里，6.3 现在负责撰写智能体 harness 的提示词。</p>
+<div class="box"><p>原文嵌入的帖子 · <a href="https://x.com/pirroh/status/2131519143082144073">Michele Catasta（@pirroh）</a> · 附图片</p><p>终于有一个能自己做提示词工程的模型了。</p><p>GPT 6.3 Astra 已在 @Replit 上线，快来试试。</p><p>我们在 Replit 使用它的 3 种方式 →</p></div>
+<div class="nav"><a href="9.html">← 上一章</a> · <a href="./">目录</a> · <a href="11.html">下一章 →</a></div>
+</div></body>
+</html>

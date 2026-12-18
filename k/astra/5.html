@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03. 围绕结果给 Astra 写提示词 — GPT-6.3 Astra：如何发挥 OpenAI 最强模型 101% 的实力（完整提示词教程）</title>
+<style>body{margin:0;padding:1em 1.2em 2em;background:#fff;color:#000;font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:1.25em;line-height:1.9}
+.wrap{max-width:36em;margin:0 auto}
+h1{font-size:1.6em;line-height:1.4;margin:.6em 0 .3em}
+h2{font-size:1.35em;line-height:1.5;margin:1.2em 0 .6em}
+h3{font-size:1.15em;line-height:1.5;margin:1.4em 0 .5em}
+p{margin:0 0 1em}
+a{color:#000}
+ol,ul{margin:0 0 1em;padding-left:1.6em}
+li{margin:.4em 0}
+img{max-width:100%;height:auto;border:1px solid #000}
+.cap{font-size:.85em;margin:.3em 0 1.4em}
+blockquote{margin:1.2em 0;padding:0 0 0 1em;border-left:4px solid #000}
+.q-by{font-size:.9em}
+.pq{margin:1.4em 0;padding:.8em 1em;border:2px solid #000;font-weight:bold}
+.box{margin:1.4em 0;padding:.6em 1em;border:1px solid #000}
+.box h2,.box h3{margin-top:.3em}
+.note{font-size:.85em}
+.nav{margin:.4em 0 1.2em;padding:.6em 0;border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:1.1em;line-height:2.4}
+.nav a{display:inline-block;padding:.2em .7em;text-decoration:none;font-weight:bold}
+.nav span{display:inline-block;padding:.2em .7em;color:#555}
+.toc{padding-left:0;list-style:none}
+.toc li{margin:0;border-bottom:1px solid #000}
+.toc a{display:block;padding:.7em .2em;text-decoration:none}
+.meta{font-size:.9em}
+table{border-collapse:collapse;margin:0 0 1em}
+td{border:1px solid #000;padding:.3em .6em;vertical-align:top}
+pre{margin:0 0 1em;padding:.5em;border:1px solid #000;white-space:pre-wrap;word-wrap:break-word;font-family:"Courier New",Courier,monospace;font-size:.7em;line-height:1.5}
+code{font-family:"Courier New",Courier,monospace}
+</style>
+</head>
+<body><div class="wrap">
+<p class="meta">GPT-6.3 Astra：如何发挥 OpenAI 最强模型 101% 的实力（完整提示词教程）　5/14</p>
+<div class="nav"><a href="4.html">← 上一章</a> · <a href="./">目录</a> · <a href="6.html">下一章 →</a></div>
+<h2>03. 围绕结果给 Astra 写提示词</h2>
+<p>怎么做，Astra 比你更擅长。你的工作变成了说清楚：要什么，给谁用，以及怎么判断做完了。</p>
+<p><img alt="提示词结构图：GOAL、CONTEXT、OUTPUT、BOUNDARY、VERIFY 五行，每行右侧附一句说明（英文原图）" height="418" src="img/05.jpg" width="800"/></p>
+<p class="cap">原文配图：说清楚要什么、给谁用、怎么判断做完了。Goal、Context、Output 和 Boundaries 是 OpenAI 自己的提示词检查清单，Verify 这一行则是让长任务和持续模式真正起作用的关键。</p>
+<div class="box"><h4>图中文字（译）</h4><ul>
+<li><strong>GOAL（目标）</strong>：Safari 用户又能把报告导出成 PDF 了。——写结果，不写过程。一句话。</li>
+<li><strong>CONTEXT（背景）</strong>：12 月 3 日部署后出的问题。复现路径：/reports/42 → Export。日志：@logs/safari-export.txt——只写可能影响答案的信息，并说明每个来源该看什么。</li>
+<li><strong>OUTPUT（产出）</strong>：修复 + 回归测试 + 3 行更新日志。——谁来读，以什么形式交付。</li>
+<li><strong>BOUNDARY（边界）</strong>：不要改公开 API，不要碰 billing/。——只写一两条能防止真正损失的规则，不要写 20 条。</li>
+<li><strong>VERIFY（验证）</strong>：在 Playwright WebKit 里复现步骤能通过，完整测试套件全部通过。如果卡住，先把其余部分做完并说明原因。——这是 6.3 上新加的重点：Astra 靠它知道自己做完了。</li>
+</ul></div>
+<h4><strong>好用的提示词长这样</strong></h4>
+<pre><code>GOAL      Safari 用户又能把报告导出成 PDF 了。
+CONTEXT   12 月 3 日部署后出的问题。复现路径：/reports/42 -&gt; Export。
+          日志在 @logs/safari-export.txt。上一个正常的提交：a1f9c2e。
+OUTPUT    修复 + 回归测试 + 3 行更新日志。
+BOUNDARY  不要改公开 API。不要碰 billing/。
+VERIFY    在 Playwright WebKit 里复现步骤能通过。完整测试套件全部通过。
+          如果某个障碍只影响其中一部分，先把其余部分做完，并准确告诉我
+          哪些没做到、为什么。</code></pre>
+<p>最后一句借鉴了 OpenAI 调校自家 Codex 系统提示词的做法：能做的部分先做完，做不了的部分解释清楚。没有这一句，Astra 要么提前停下，要么悄悄换成另一个结果交差。</p>
+<h4><strong>描述想要的观感和手感，工具交给它挑</strong></h4>
+<p>Pavel Rabtsevich 作为早期测试者烧掉了 180 亿 token。他最大的改变是：不再在提示词里指定工具和设置。</p>
+<div class="box"><p>原文嵌入的帖子 · <a href="https://x.com/p_rabtsevich/status/2131502816808362351">Pavel Rabtsevich（@p_rabtsevich）</a> · 附视频</p><p>我的提示词还是写得挺长，但 Astra 彻底改变了我往里面写什么。以前我会把每个工具、每项设置都指定好。</p><p>做网页设计、3D 和动画时，我描述想要的样子和感觉，让 Astra 自己挑工具，效果好得多。</p><p>3/5</p></div>
+<p>OpenAI 对动画也是同样的说法：把 WebGL 和 Blender 当作例子，而不是要求，重点描述动作应该是什么感觉。他们举的例子是：角色的脚应该稳稳踩在地上，直到迈出下一步。</p>
+<h4><strong>告诉它你也不确定</strong></h4>
+<p>Gegam 写的 6.2 指南（3,200 次收藏）发现了一个在 6.3 上更好用的办法。说“修好 X”，它只会照字面打个补丁。说“这里有点不对劲，我也不知道为什么，帮我查一查”，它才会真正去诊断。</p>
+<div class="box"><p>原文嵌入的帖子 · <a href="https://x.com/Gegam245074/status/2129746949481840656">Gegam（@Gegam245074）</a></p><p>我之前看错了 GPT-6.2 Astra，这个模型真的很棒。下面是正确使用它的指南。</p><p>Opus 5.5 被削弱之后，我开始找替代品。Gemini 4 Neon 我一直用不惯，它实现时不太愿意深入任务，容易漏东西。所以我决定再给 GPT-6.2 Astra 一次机会。</p><p>一开始这个模型把我逼疯了。但要明白，它是一辆 F1 赛车，你得会开。习惯之后，它能做出不可思议的东西。它是 LLM 里的《黑暗之魂》：一旦学会克服那些难处，你就会真心享受和它一起工作。</p><ol>
+<li><strong>写提示词时，始终让它看到你并不确定、不知道怎么解决。</strong>请它深入进去帮你。这时它的“共情”就启动了：它开始极其准确地理解你的意图，给出非常非常好的建议。与其说“修好某某问题”，不如试试“这里有个问题，我们得弄清楚到底哪里不对、怎么解决最好”。Astra 太照字面理解了。要让它凭直觉抓住你的意图，你得让它明白这是你需要它做的事，否则它会把一切都按字面处理。关键是找到那种微妙的语气平衡。</li>
+<li><strong>派任务之前，一定先和它讨论方案。</strong>Astra 喜欢做计划，而且做得好得离谱。和 Fable 不同，它几乎从不做奇怪的决定，也不提不合逻辑的想法。用它头脑风暴、想实现方向、起草计划都很棒。计划就是一切。只要先定好计划、拆好任务，Astra 就绝不会偷懒，会把一切做得完美。</li>
+<li><strong>尽管把原始、没整理过的任务丢给它。</strong>这也是一个信号，让 Astra 切换到理解意图的模式。比如我工作的项目里，同事们往一个聊天里丢了一堆关于项目的想法、bug、愿望和其他零碎东西。我告诉 Astra 我看不懂那里面的混乱。它打开聊天软件，把整段对话翻了一遍，收集了所有信息，整理成了清晰的产品文档。而且 Astra 从不漏东西。要是换成 Neon 来做，一半对话都会被跳过。</li>
+<li><strong>总是直接让 Astra 审查它自己的工作。</strong>不要叫子智能体。Astra 找到的不只是 bug，还会找出真正重要、事先没人考虑过的产品漏洞。它做得又好又准，让我很震惊。几次审查下来，Fable 连 Astra 找到的漏洞的 10% 都没找到，更别说描述清楚了。</li>
+<li><strong>我以前总批评 GPT 系列模型代码写得烂。</strong>我最火的那条置顶帖详细分析过这个问题。到了 6.2，情况好了很多。它还是喜欢写晦涩的结构，但和 Opus 5.5 臃肿的代码相比，Astra 的代码读起来舒服多了。如果你在意代码是否符合你的标准，直接告诉 Astra，它会严格照做。</li>
+<li><strong>别怕在任务中途给 Astra 新的输入。</strong>它绝不会迷路，也不会改变主目标。用 Claude 时，我总是不敢在它完成任务前和它聊别的。你一给它写点什么，那件事立刻就成了它此生的主要目标，之前在做的一切马上就被忘了。在 Astra 身上你永远看不到这种情况。</li>
+</ol><p>我现在真的很喜欢这个模型。手里有一个像 6.2 Astra 这样的模型非常重要。我担心 GPT-6.3 Astra 会退回 6.0 的风格，或者变成某种 Gemini 的翻版，说得天花乱坠，做出来的却天知道是什么。我真心请求 OpenAI 团队让 Astra 保持原样，也请大家再试一次，给它一个机会。</p></div>
+<h4><strong>允许它反驳你</strong></h4>
+<p>6.3 经过训练，在你质疑它时，只要证据支持，它会为自己的推理辩护。你得明确给它这个许可，否则它会为了讨好你，向一个糟糕的建议让步：</p>
+<pre><code>如果我的建议和你在代码或数据里看到的情况冲突，
+请直接说出来，并解释原因。如果不确定，先调查再回答。
+如果你错了，就说清楚具体错在哪里，然后改正。</code></pre>
+<p>目标清楚的时候，短提示词照样管用。下面这个 FPS 游戏，只用一行提示词、花了 18 分钟就做出来了，连全大写都照做了：</p>
+<div class="box"><p>原文嵌入的帖子 · <a href="https://x.com/RezAIT00/status/2131490871396663501">Rez（@RezAIT00）</a> · 附视频</p><p>GPT 6.3 Astra 用 18 分钟做了一个 FPS 游戏，没错，18 分钟……</p><p>提示词：“MAKE AN FPS, EVERYTHING ULTRA REALISTIC then make a beautiful trailer mp4”（做一个 FPS，一切都要超级写实，然后做一个漂亮的预告片 mp4）</p><p>你们是在逗我吗？</p><p>我还有很多要分享的，但我得先冷静一下，免得被 X 的算法把账号搞挂。一小时后见。</p><p>@sama 你们做到了。恭喜。</p></div>
+<p>这件事的启示不是“提示词要写短”，而是：清楚的结果，胜过一长串步骤。</p>
+<div class="nav"><a href="4.html">← 上一章</a> · <a href="./">目录</a> · <a href="6.html">下一章 →</a></div>
+</div></body>
+</html>
